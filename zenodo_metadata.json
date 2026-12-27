@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "Resolving the Small-Scale Gravity Trilemma: Vacuum Polarization Saturation Across Cassini Quadrupoles, Gaia Wide Binaries, and Open-Cluster Tidal Tails",
+    "title": "Resolving the Small-Scale Gravity Trilemma with Exact Momentum Conservation: First-Derivative Helmholtz-QUMOND Screening Across Cassini Quadrupoles, Gaia Wide Binaries, and Open-Cluster Tidal Tails",
     "upload_type": "publication",
     "publication_type": "preprint",
-    "description": "Modified-gravity formulations reproducing the galactic radial acceleration relation (RAR) face a sharp four-way small-scale crisis: Cassini radio tracking of Saturn excludes unscreened external-field quadrupoles Q_2 at 14-18 sigma, Gaia DR3 wide binaries constrain 10-15 kAU velocity boosts near Newtonian gravity, yet nearby open star clusters (Hyades, Praesepe, Coma Berenices, NGC 752) exhibit strong leading-to-trailing tidal-tail asymmetries challenging Newtonian dynamics. Across 16 monotonic interpolating functions we prove a pure-F(X) Pareto no-go (0/16 pass), show that 2D axisymmetric Cubic and Quartic Galileons lose Monge-Ampere ellipticity in QUMOND's negative phantom-density saddle lobes, and derive an exact, strictly convex, quartic Landau-Ginzburg vacuum polarization saturation law S_eff + (l_V/a_0)^2 S_eff^3 = S_QUMOND. At the zero-new-scale value l_V = l_Q/sqrt(K_2) = 3.47 pc (rho_sat = 19.74 M_sun/pc^3, linked directly to the sub-parsec Lyman-alpha condensate clock), Cassini Q_2 drops to +2.27 x 10^-27 s^-2 (0.37 sigma) with exact harmonic r^2 constancy, Gaia wide-binary boosts drop to +0.24-0.69% (0.54-0.89 sigma), all four Plummer open star clusters retain 99.8-100.0% of their MONDian L1/L2 tidal-tail asymmetry, 83 SPARC spirals and cluster cores shift by < 10^-5 dex, and linear CMB/Lyman-alpha perturbations vanish identically.",
+    "description": "Modified-gravity formulations reproducing the galactic radial acceleration relation (RAR) face a five-way small-scale crisis: Cassini Saturn quadrupole tracking excludes unscreened QUMOND at 14-18 sigma and planetary ephemerides bound Saturn-orbit dark-matter density below 1.1 x 10^-20 g cm^-3; Gaia DR3 wide binaries tightly restrict 10-15 kAU velocity boosts near Newtonian gravity; nearby open star clusters (Hyades, Praesepe, Coma Berenices, NGC 752) display leading-over-trailing tidal-tail asymmetries favoring Milgromian dynamics; SPARC spirals and linear CMB/Lyman-alpha cosmology must remain unperturbed; and unequal-mass binaries (M_1 != M_2) must conserve linear momentum with identically zero net self-force. We prove quantitatively why four candidate mechanisms fail: a pure-F(X) Pareto no-go across 16 curves (0/16 pass), 2D Monge-Ampere ellipticity loss and superluminality in Galileons, a fatal 4.79% Milky Way residual self-force from non-conservative pointwise Landau-Ginzburg saturation S_eff = C(S_QUMOND), and unavoidable +33-800% wide-binary spikes from fourth-derivative curvature-shifted actions Q(Y_N + T_N^2). We then derive an exact, purely first-derivative, strictly translation-invariant Helmholtz-QUMOND action L_UV[Phi, Phi_N, Phi_N_tilde, sigma] guaranteeing identically zero self-force by Noether's theorem (verified to 3.59 x 10^-9, 1.3 x 10^7x lower than pointwise saturation), global ellipticity everywhere, zero Ostrogradsky ghosts, and c_GW = c. At the bare sub-parsec condensate scale l_D = l_Q = 0.45 pc (zero new free parameters), all five gates pass simultaneously across wide windows for both zero-exponent Boltzmann and McGaugh RAR laws.",
     "creators": [
       {
         "name": "Barrett, Peyton Randolph",
@@ -14,11 +14,12 @@
       "modified gravity",
       "Aether-Scalar-Tensor gravity",
       "MOND",
+      "QUMOND",
+      "momentum conservation",
       "Cassini quadrupole",
       "Gaia wide binaries",
       "open star clusters",
-      "Vainshtein screening",
-      "vacuum polarization saturation"
+      "Helmholtz screening"
     ],
     "license": "cc-by-4.0",
     "language": "eng"

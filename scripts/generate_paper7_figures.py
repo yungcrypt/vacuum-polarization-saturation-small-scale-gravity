@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pure-Python PDF 1.4 vector figure generator for Paper VII:
-Resolving the Small-Scale Gravity Trilemma via Vacuum Polarization Saturation.
+Conservative Helmholtz-QUMOND Screening Across Cassini Quadrupoles,
+Gaia Wide Binaries, Open-Cluster Tidal Tails, and Asymmetric-Binary Momentum Conservation.
 
 Generates three publication-grade vector PDF figures inside paper/:
   1. fig1_cassini_q2_and_gaia_wide_binaries.pdf
@@ -24,21 +25,17 @@ sys.path.insert(0, str(ROOT / "src"))
 from vacuum_saturation import (
     A0_SI,
     AU_M,
-    BANIK_ALPHA_OBS,
-    BANIK_ALPHA_SIG_UP,
     G_SI,
-    LV_CANONICAL_PC,
+    LD_CANONICAL_PC,
     M_SUN,
     PC_M,
-    Q2_CASSINI_OBS,
-    Q2_CASSINI_SIG,
     U_EXT_MW,
     eval_galileon_1d_stability,
     mu_boltz,
     mu_mcgaugh,
     nu_boltz_vec,
     nu_mcgaugh_vec,
-    solve_exact_2d_system,
+    solve_helmholtz_qumond_2d,
 )
 
 
@@ -150,16 +147,16 @@ def draw_axes(c: PDFCanvas, x0: float, y0: float, w: float, h: float, title: str
 
 
 def make_fig1() -> None:
-    """Fig 1: (a) Cassini Q_2(l_V) vs Desmond+24 band; (b) Gaia DR3/DR4 wide-binary curve gamma(s)-1."""
-    c = PDFCanvas(540.0, 230.0)
+    """Fig 1: (a) Cassini Q_2(l_D) vs Desmond+24 band; (b) Gaia DR3/DR4 Wide-Binary Boost 2..100 kAU."""
+    c = PDFCanvas(540.0, 232.0)
 
-    # Panel (a): Cassini Q_2 vs log10(l_V / pc)
+    # Panel (a): Cassini Q_2 vs log10(l_D / pc)
     x0, y0, w, h = 50.0, 38.0, 208.0, 165.0
-    lx_min, lx_max = -1.0, 2.0  # l_V in [0.1, 100] pc
-    ly_min, ly_max = -0.6, 1.7  # log10(Q_2 / 1e-27 s^-2) in [0.25, 50]
+    lx_min, lx_max = -2.0, 0.0   # l_D in [0.01, 1.0] pc
+    ly_min, ly_max = -3.3, 1.75  # log10(Q_2 / 1e-27 s^-2) in [5e-4, 56]
 
-    def px(lv): return x0 + w * (math.log10(lv) - lx_min) / (lx_max - lx_min)
-    def py(q2_27): return y0 + h * (math.log10(max(q2_27, 0.25)) - ly_min) / (ly_max - ly_min)
+    def px(ld): return x0 + w * (math.log10(max(ld, 1e-2)) - lx_min) / (lx_max - lx_min)
+    def py(q2_27): return y0 + h * (math.log10(max(q2_27, 5e-4)) - ly_min) / (ly_max - ly_min)
 
     # Shaded Cassini +-2 sigma band (Q_2 <= 5.2e-27) and +-1 sigma band (Q_2 <= 3.4e-27)
     c.color_fill(0.86, 0.95, 0.87)
@@ -167,237 +164,214 @@ def make_fig1() -> None:
     c.color_fill(0.76, 0.90, 0.78)
     c.rect(x0, y0, w, py(3.4) - y0, fill=True, stroke=False)
 
-    # Vertical dashed line at zero-new-scale l_V = l_Q/sqrt(K_2) = 3.47 pc
-    c.color_stroke(0.25, 0.25, 0.55)
-    c.linewidth(0.9)
-    c.dash("3 2")
-    c.line(px(LV_CANONICAL_PC), y0, px(LV_CANONICAL_PC), y0 + h)
+    # Vertical dashed line at zero-new-scale l_D = l_Q = 0.45 pc
+    c.color_stroke(0.22, 0.22, 0.55); c.linewidth(0.9); c.dash("3 2")
+    c.line(px(LD_CANONICAL_PC), y0, px(LD_CANONICAL_PC), y0 + h)
     c.dash("")
 
-    # Compute exact Q_2(l_V) curves
-    lvs = np.geomspace(0.12, 95.0, 16)
+    lds = np.geomspace(0.012, 0.95, 18)
     g_bo = A0_SI * U_EXT_MW * mu_boltz(U_EXT_MW)
     g_mc = A0_SI * U_EXT_MW * mu_mcgaugh(U_EXT_MW)
     pts_bo, pts_mc = [], []
-    for lv in lvs:
-        s_bo = solve_exact_2d_system(M_SUN, g_bo, nu_boltz_vec, float(lv), 4.0 * AU_M, 600e3 * AU_M, n_r=150, n_mu=36)
-        s_mc = solve_exact_2d_system(M_SUN, g_mc, nu_mcgaugh_vec, float(lv), 4.0 * AU_M, 600e3 * AU_M, n_r=150, n_mu=36)
-        i10 = int(np.argmin(np.abs(s_bo["r"] - 10.0 * AU_M)))
-        pts_bo.append((px(float(lv)), py(float(s_bo["Q2_prof"][i10]) * 1e27)))
-        pts_mc.append((px(float(lv)), py(float(s_mc["Q2_prof"][i10]) * 1e27)))
+    for ld in lds:
+        s_bo = solve_helmholtz_qumond_2d(M_SUN, g_bo, nu_boltz_vec, float(ld), 5.0 * AU_M, 20.0 * PC_M, n_r=220, n_mu=44)
+        s_mc = solve_helmholtz_qumond_2d(M_SUN, g_mc, nu_mcgaugh_vec, float(ld), 5.0 * AU_M, 20.0 * PC_M, n_r=220, n_mu=44)
+        q_bo = float(np.interp(10.0 * AU_M, s_bo["r"], s_bo["Q2_prof"])) * 1e27
+        q_mc = float(np.interp(10.0 * AU_M, s_mc["r"], s_mc["Q2_prof"])) * 1e27
+        pts_bo.append((px(float(ld)), py(q_bo)))
+        pts_mc.append((px(float(ld)), py(q_mc)))
 
-    # Unscreened horizontal reference ticks (l_V = 0)
-    c.color_stroke(0.80, 0.15, 0.15)
-    c.linewidth(0.8)
-    c.dash("2 2")
-    c.line(x0, py(33.21), x0 + w, py(33.21))
-    c.color_stroke(0.12, 0.42, 0.78)
-    c.line(x0, py(27.01), x0 + w, py(27.01))
+    # Unscreened horizontal lines (l_D = 0)
+    c.color_stroke(0.80, 0.15, 0.15); c.linewidth(0.8); c.dash("2 2")
+    c.line(x0, py(33.15), x0 + w, py(33.15))
+    c.color_stroke(0.10, 0.45, 0.78)
+    c.line(x0, py(26.98), x0 + w, py(26.98))
     c.dash("")
 
-    # Plot curves
-    c.color_stroke(0.80, 0.15, 0.15)
-    c.linewidth(1.5)
-    c.polyline(pts_mc)
-    c.color_stroke(0.10, 0.45, 0.78)
-    c.linewidth(1.7)
-    c.polyline(pts_bo)
+    c.color_stroke(0.80, 0.15, 0.15); c.linewidth(1.5); c.polyline(pts_mc)
+    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.7); c.polyline(pts_bo)
 
-    # Mark l_V = 3.47 pc points
-    c.color_fill(0.10, 0.45, 0.78)
-    c.color_stroke(0.05, 0.05, 0.05)
-    c.linewidth(0.6)
-    c.circle(px(LV_CANONICAL_PC), py(2.271), 3.0)
+    c.color_fill(0.10, 0.45, 0.78); c.color_stroke(0.05, 0.05, 0.05); c.linewidth(0.6)
+    c.circle(px(LD_CANONICAL_PC), py(0.001), 3.0)
 
-    # Ticks & labels
-    draw_axes(c, x0, y0, w, h, "(a) Solar System Cassini Quadrupole Q2", "Saturation Scale l_V (pc)", "Q2 (10^-27 s^-2)")
+    draw_axes(c, x0, y0, w, h, "(a) Solar System Cassini Quadrupole Q2", "Coherence Length l_D (pc)", "Q2 (10^-27 s^-2)")
     c.color_fill(0.10, 0.10, 0.10)
-    for lv_t, lab in [(0.1, "0.1"), (1.0, "1"), (10.0, "10"), (100.0, "100")]:
-        tx = px(lv_t)
-        c.line(tx, y0, tx, y0 + 3.5)
-        c.text(tx, y0 - 11.0, lab, size=7.2, align="center")
-    for q_t, lab in [(0.5, "0.5"), (1.0, "1"), (3.0, "3"), (10.0, "10"), (30.0, "30")]:
-        ty = py(q_t)
-        c.line(x0, ty, x0 + 3.5, ty)
-        c.text(x0 - 4.0, ty - 2.5, lab, size=7.2, align="right")
+    for ld_t, lab in [(0.01, "0.01"), (0.05, "0.05"), (0.1, "0.1"), (0.45, "0.45"), (1.0, "1.0")]:
+        tx = px(ld_t); c.line(tx, y0, tx, y0 + 3.5); c.text(tx, y0 - 11.0, lab, size=7.0, align="center")
+    for q_t, lab in [(1e-3, "1e-3"), (1e-2, "0.01"), (0.1, "0.1"), (1.0, "1"), (10.0, "10")]:
+        ty = py(q_t); c.line(x0, ty, x0 + 3.5, ty); c.text(x0 - 4.0, ty - 2.5, lab, size=6.8, align="right")
 
     c.color_fill(0.12, 0.45, 0.18)
-    c.text(x0 + 6.0, py(1.6) - 3.0, "Cassini 1s / 2s (Desmond+24)", size=6.6, bold=True)
+    c.text(x0 + 6.0, py(1.3), "Cassini 1s / 2s (Desmond+24)", size=6.4, bold=True)
     c.color_fill(0.80, 0.15, 0.15)
-    c.text(x0 + w - 4.0, py(33.21) + 3.0, "Unscreened McGaugh (17.6s)", size=6.3, align="right")
+    c.text(x0 + w - 4.0, py(33.15) + 3.0, "Unscr. McGaugh (17.5s)", size=6.2, align="right")
     c.color_fill(0.10, 0.45, 0.78)
-    c.text(x0 + w - 4.0, py(27.01) - 8.5, "Unscreened Boltzmann (14.1s)", size=6.3, align="right")
+    c.text(x0 + w - 4.0, py(26.98) - 8.5, "Unscr. Boltzmann (14.1s)", size=6.2, align="right")
     c.color_fill(0.20, 0.20, 0.50)
-    c.text(px(LV_CANONICAL_PC) + 3.0, y0 + h - 12.0, "l_V = 3.47 pc (0.37s)", size=6.5, bold=True)
+    c.text(px(LD_CANONICAL_PC) - 3.0, y0 + 18.0, "l_D=l_Q=0.45 pc", size=6.3, bold=True, align="right")
 
-    # Panel (b): Gaia DR3/DR4 Wide-Binary Boost gamma(s) - 1 vs s (kAU)
+    # Panel (b): Gaia DR3/DR4 Wide-Binary Boost gamma(s) - 1 across log10(s / kAU) in [3, 100] kAU
     x1, y1, w1, h1 = 315.0, 38.0, 208.0, 165.0
-    s_min, s_max = 2.0, 30.0
+    ls_min, ls_max = math.log10(3.0), math.log10(110.0)
     b_min, b_max = -0.5, 19.0
 
-    def bx(s): return x1 + w1 * (s - s_min) / (s_max - s_min)
+    def bx(s): return x1 + w1 * (math.log10(s) - ls_min) / (ls_max - ls_min)
     def by(b): return y1 + h1 * (b - b_min) / (b_max - b_min)
 
     # Banik+24 2-sigma band (boost <= 1.86%)
     c.color_fill(0.86, 0.95, 0.87)
     c.rect(x1, by(-0.5), w1, by(1.86) - by(-0.5), fill=True, stroke=False)
-    c.color_stroke(0.45, 0.45, 0.45)
-    c.linewidth(0.6)
-    c.dash("2 2")
+    c.color_stroke(0.45, 0.45, 0.45); c.linewidth(0.6); c.dash("2 2")
     c.line(x1, by(0.0), x1 + w1, by(0.0))
     c.dash("")
 
-    # Exact 2D wide-binary curves
-    s_arr = np.linspace(2.5, 30.0, 24)
-    sol_mc0 = solve_exact_2d_system(1.5 * M_SUN, g_mc, nu_mcgaugh_vec, 0.0, 4.0 * AU_M, 600e3 * AU_M, n_r=200, n_mu=44)
-    sol_bo0 = solve_exact_2d_system(1.5 * M_SUN, g_bo, nu_boltz_vec, 0.0, 4.0 * AU_M, 600e3 * AU_M, n_r=200, n_mu=44)
-    sol_mc1 = solve_exact_2d_system(1.5 * M_SUN, g_mc, nu_mcgaugh_vec, LV_CANONICAL_PC, 4.0 * AU_M, 600e3 * AU_M, n_r=200, n_mu=44)
-    sol_bo1 = solve_exact_2d_system(1.5 * M_SUN, g_bo, nu_boltz_vec, LV_CANONICAL_PC, 4.0 * AU_M, 600e3 * AU_M, n_r=200, n_mu=44)
+    s_arr = np.geomspace(3.0, 105.0, 28)
+    sol_mc0 = solve_helmholtz_qumond_2d(1.5 * M_SUN, g_mc, nu_mcgaugh_vec, 0.0, 1.0e3 * AU_M, 20.0 * PC_M, n_r=260, n_mu=48)
+    sol_bo0 = solve_helmholtz_qumond_2d(1.5 * M_SUN, g_bo, nu_boltz_vec, 0.0, 1.0e3 * AU_M, 20.0 * PC_M, n_r=260, n_mu=48)
+    sol_bo15 = solve_helmholtz_qumond_2d(1.5 * M_SUN, g_bo, nu_boltz_vec, 0.15, 1.0e3 * AU_M, 20.0 * PC_M, n_r=260, n_mu=48)
+    sol_mc45 = solve_helmholtz_qumond_2d(1.5 * M_SUN, g_mc, nu_mcgaugh_vec, LD_CANONICAL_PC, 1.0e3 * AU_M, 20.0 * PC_M, n_r=260, n_mu=48)
+    sol_bo45 = solve_helmholtz_qumond_2d(1.5 * M_SUN, g_bo, nu_boltz_vec, LD_CANONICAL_PC, 1.0e3 * AU_M, 20.0 * PC_M, n_r=260, n_mu=48)
 
     def wb_pts(sol):
         pts = []
         for s in s_arr:
-            idx = int(np.argmin(np.abs(sol["r"] - s * 1e3 * AU_M)))
-            g_N = G_SI * (1.5 * M_SUN) / (sol["r"][idx] ** 2)
-            b = (math.sqrt(max(1.0 + float(sol["g_phi_0"][idx]) / g_N, 1e-6)) - 1.0) * 100.0
+            s_m = float(s) * 1e3 * AU_M
+            g_N = G_SI * (1.5 * M_SUN) / (s_m ** 2)
+            gp = float(np.interp(s_m, sol["r"], sol["g_phi_0"]))
+            b = (math.sqrt(max(1.0 + gp / g_N, 1e-6)) - 1.0) * 100.0
             pts.append((bx(float(s)), by(b)))
         return pts
 
-    c.color_stroke(0.82, 0.16, 0.16); c.linewidth(1.3); c.dash("4 2"); c.polyline(wb_pts(sol_mc0))
-    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.3); c.dash("4 2"); c.polyline(wb_pts(sol_bo0))
+    c.color_stroke(0.82, 0.16, 0.16); c.linewidth(1.2); c.dash("4 2"); c.polyline(wb_pts(sol_mc0))
+    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.2); c.dash("4 2"); c.polyline(wb_pts(sol_bo0))
+    c.color_stroke(0.12, 0.58, 0.30); c.linewidth(1.4); c.dash("2 2"); c.polyline(wb_pts(sol_bo15))
     c.dash("")
-    c.color_stroke(0.82, 0.16, 0.16); c.linewidth(1.6); c.polyline(wb_pts(sol_mc1))
-    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.8); c.polyline(wb_pts(sol_bo1))
+    c.color_stroke(0.82, 0.16, 0.16); c.linewidth(1.5); c.polyline(wb_pts(sol_mc45))
+    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.8); c.polyline(wb_pts(sol_bo45))
 
-    draw_axes(c, x1, y1, w1, h1, "(b) Gaia DR3/DR4 Wide-Binary Boost", "Projected Separation s (kAU)", "Velocity Boost gamma - 1 (%)")
+    draw_axes(c, x1, y1, w1, h1, "(b) Gaia Wide-Binary Boost (Zero Overshoot)", "Separation s (kAU)", "Velocity Boost gamma - 1 (%)")
     c.color_fill(0.10, 0.10, 0.10)
-    for st in (5, 10, 15, 20, 25, 30):
-        tx = bx(st)
-        c.line(tx, y1, tx, y1 + 3.5)
-        c.text(tx, y1 - 11.0, str(st), size=7.2, align="center")
+    for st in (5, 10, 15, 30, 50, 100):
+        tx = bx(st); c.line(tx, y1, tx, y1 + 3.5); c.text(tx, y1 - 11.0, str(st), size=7.0, align="center")
     for bt in (0, 5, 10, 15):
-        ty = by(bt)
-        c.line(x1, ty, x1 + 3.5, ty)
-        c.text(x1 - 4.0, ty - 2.5, f"{bt}%", size=7.2, align="right")
+        ty = by(bt); c.line(x1, ty, x1 + 3.5, ty); c.text(x1 - 4.0, ty - 2.5, f"{bt}%", size=7.0, align="right")
 
-    c.color_fill(0.82, 0.16, 0.16)
-    c.text(bx(16.0), by(17.5), "Unscr. McGaugh (15.7s)", size=6.4, bold=True)
-    c.color_fill(0.10, 0.45, 0.78)
-    c.text(bx(16.0), by(5.4), "Unscr. Boltzmann (4.6s)", size=6.4, bold=True)
-    c.color_fill(0.10, 0.45, 0.18)
-    c.text(bx(10.0), by(2.4), "Saturated l_V = 3.47 pc (<1s)", size=6.5, bold=True)
-    c.text(x1 + 5.0, by(0.5), "Banik+24 2s band", size=6.2)
+    c.color_fill(0.82, 0.16, 0.16); c.text(bx(12.0), by(17.5), "Unscr. McGaugh (15.7s)", size=6.2, bold=True)
+    c.color_fill(0.10, 0.45, 0.78); c.text(bx(12.0), by(5.4), "Unscr. Boltzmann (4.6s)", size=6.2, bold=True)
+    c.color_fill(0.12, 0.55, 0.25); c.text(bx(38.0), by(3.4), "l_D=0.15 pc", size=6.0, bold=True)
+    c.color_fill(0.10, 0.45, 0.78); c.text(bx(5.5), by(2.3), "L_UV l_D=0.45 pc (<0.4s)", size=6.2, bold=True)
+    c.color_fill(0.12, 0.45, 0.18); c.text(x1 + 5.0, by(0.5), "Banik+24 2s band", size=6.0)
 
     c.save(PAPER / "fig1_cassini_q2_and_gaia_wide_binaries.pdf")
 
 
 def make_fig2() -> None:
-    """Fig 2: (a) 4-Gate Joint Survival Window in l_V; (b) 8-Decade Vacuum Saturation Ladder."""
-    c = PDFCanvas(540.0, 230.0)
-    with (RESEARCH_RES / "70_exact_2d_vacuum_saturation_trilemma.json").open("r") as f:
-        d70 = json.load(f)["results"]["Boltzmann 1-exp(-u)"]
+    """Fig 2: (a) 5-Gate Joint Survival Window in l_D; (b) Asymmetric-Binary Momentum Conservation Audit."""
+    c = PDFCanvas(540.0, 232.0)
+    with (RESEARCH_RES / "74_helmholtz_qumond_full_window_and_convergence.json").open("r") as f:
+        d74 = json.load(f)
+    rows = [r for r in d74["part_b_full_window"]["Boltzmann 1-exp(-u)"] if r["l_D_pc"] >= 0.025]
 
-    # Panel (a): Joint 4-gate metrics vs l_V
+    # Panel (a): Joint 5-gate metrics vs log10(l_D / pc) in [0.025, 3.2] pc
     x0, y0, w, h = 50.0, 38.0, 208.0, 165.0
-    lx_min, lx_max = -0.5, 2.0  # l_V in [0.32, 100] pc
-    y_min, y_max = 0.0, 108.0   # % retention & scaled sigma
+    lx_min, lx_max = math.log10(0.025), math.log10(3.3)
+    y_min, y_max = 0.0, 108.0
 
-    def px(lv): return x0 + w * (math.log10(max(lv, 0.32)) - lx_min) / (lx_max - lx_min)
+    def px(ld): return x0 + w * (math.log10(max(ld, 0.025)) - lx_min) / (lx_max - lx_min)
     def py(v): return y0 + h * (v - y_min) / (y_max - y_min)
 
-    # Shaded PASS window l_V in [1.5, 100] pc
+    # Shaded PASS window l_D in [0.05, 3.0] pc
     c.color_fill(0.87, 0.96, 0.89)
-    c.rect(px(1.5), y0, px(100.0) - px(1.5), h, fill=True, stroke=False)
+    c.rect(px(0.05), y0, px(3.0) - px(0.05), h, fill=True, stroke=False)
     c.color_stroke(0.20, 0.20, 0.55); c.linewidth(0.9); c.dash("3 2")
-    c.line(px(LV_CANONICAL_PC), y0, px(LV_CANONICAL_PC), y0 + h)
+    c.line(px(LD_CANONICAL_PC), y0, px(LD_CANONICAL_PC), y0 + h)
     c.dash("")
 
-    rows = [r for r in d70 if r["l_V_pc"] >= 0.4]
-    pts_oc_dip = [(px(r["l_V_pc"]), py(min(r["min_oc_dip"] * 100.0, 105.0))) for r in rows]
-    pts_oc_g = [(px(r["l_V_pc"]), py(r["min_oc_g"] * 100.0)) for r in rows]
-    # Plot Cassini & Banik survival score: 100 * exp(-0.5 * (sigma/2)^2) or normalized 100*(1 - sigma/5) -> better: plot exact sigma on 0..5 -> 0..100 scale (20 pt = 1 sigma!)
-    pts_cas = [(px(r["l_V_pc"]), py(min(r["cassini_sigma"] * 20.0, 104.0))) for r in rows]
-    pts_ban = [(px(r["l_V_pc"]), py(min(r["banik_sigma"] * 20.0, 104.0))) for r in rows]
+    pts_oc_dip = [(px(r["l_D_pc"]), py(r["min_oc_dip"] * 100.0)) for r in rows]
+    pts_oc_b = [(px(r["l_D_pc"]), py(r["min_oc_g_b"] * 100.0)) for r in rows]
+    pts_cas = [(px(r["l_D_pc"]), py(min(r["cas_s"] * 20.0, 104.0))) for r in rows]
+    pts_ban = [(px(r["l_D_pc"]), py(min(r["ban_s"] * 20.0, 104.0))) for r in rows]
 
-    # 2-sigma threshold line at y = 40
     c.color_stroke(0.55, 0.55, 0.55); c.linewidth(0.7); c.dash("2 2")
     c.line(x0, py(40.0), x0 + w, py(40.0))
     c.dash("")
 
-    c.color_stroke(0.10, 0.58, 0.25); c.linewidth(1.8); c.polyline(pts_oc_g)
-    c.color_stroke(0.10, 0.58, 0.25); c.linewidth(1.2); c.dash("4 2"); c.polyline(pts_oc_dip); c.dash("")
-    c.color_stroke(0.80, 0.16, 0.16); c.linewidth(1.6); c.polyline(pts_cas)
-    c.color_stroke(0.12, 0.42, 0.78); c.linewidth(1.6); c.polyline(pts_ban)
+    c.color_stroke(0.10, 0.58, 0.25); c.linewidth(1.7); c.polyline(pts_oc_dip)
+    c.color_stroke(0.10, 0.58, 0.25); c.linewidth(1.2); c.dash("4 2"); c.polyline(pts_oc_b); c.dash("")
+    c.color_stroke(0.80, 0.16, 0.16); c.linewidth(1.5); c.polyline(pts_cas)
+    c.color_stroke(0.12, 0.42, 0.78); c.linewidth(1.5); c.polyline(pts_ban)
 
-    draw_axes(c, x0, y0, w, h, "(a) Joint 4-Gate Survival Window", "Saturation Scale l_V (pc)", "OC Ret. (%)  /  20 x Tension (sigma)")
+    draw_axes(c, x0, y0, w, h, "(a) Joint 5-Gate Survival Window", "Coherence Length l_D (pc)", "OC Ret. (%)  /  20 x Tension (sigma)")
     c.color_fill(0.10, 0.10, 0.10)
-    for lv_t, lab in [(0.45, "0.45"), (1.5, "1.5"), (3.47, "3.47"), (15.0, "15"), (100.0, "100")]:
-        tx = px(lv_t)
-        c.line(tx, y0, tx, y0 + 3.5)
-        c.text(tx, y0 - 11.0, lab, size=6.8, align="center")
+    for ld_t, lab in [(0.03, "0.03"), (0.1, "0.1"), (0.45, "0.45"), (1.0, "1"), (3.0, "3")]:
+        tx = px(ld_t); c.line(tx, y0, tx, y0 + 3.5); c.text(tx, y0 - 11.0, lab, size=6.8, align="center")
     for vt, lab in [(0, "0"), (20, "1s/20%"), (40, "2s/40%"), (60, "3s/60%"), (80, "80%"), (100, "100%")]:
-        ty = py(vt)
-        c.line(x0, ty, x0 + 3.5, ty)
-        c.text(x0 - 4.0, ty - 2.5, lab, size=6.5, align="right")
+        ty = py(vt); c.line(x0, ty, x0 + 3.5, ty); c.text(x0 - 4.0, ty - 2.5, lab, size=6.5, align="right")
 
-    c.color_fill(0.10, 0.55, 0.22); c.text(px(4.5), py(92.0), "4 Open Clusters (99-100%)", size=6.5, bold=True)
-    c.color_fill(0.80, 0.16, 0.16); c.text(px(0.55), py(58.0), "Cassini Q2 (sigma)", size=6.3, bold=True)
-    c.color_fill(0.12, 0.42, 0.78); c.text(px(2.5), py(22.0), "Banik+24 WB (sigma)", size=6.3, bold=True)
-    c.color_fill(0.12, 0.45, 0.18); c.text(px(14.0), py(66.0), "4-Gate PASS", size=7.2, bold=True, align="center")
-    c.color_fill(0.45, 0.45, 0.45); c.text(x0 + w - 4.0, py(41.5), "2 sigma limit", size=6.0, align="right")
+    c.color_fill(0.10, 0.55, 0.22); c.text(px(0.28), py(87.0), "4 OC: L1/L2 & core >91%", size=6.2, bold=True)
+    c.color_fill(0.80, 0.16, 0.16); c.text(px(0.06), py(22.5), "Cassini Q2 (0.89s)", size=6.1, bold=True)
+    c.color_fill(0.12, 0.42, 0.78); c.text(px(0.07), py(10.0), "Banik+24 WB (0.33s)", size=6.1, bold=True)
+    c.color_fill(0.12, 0.45, 0.18); c.text(px(0.55), py(62.0), "5-Gate PASS [0.05, 3.0] pc", size=6.8, bold=True, align="center")
+    c.color_fill(0.45, 0.45, 0.45); c.text(x0 + w - 4.0, py(41.5), "2 sigma limit", size=5.9, align="right")
 
-    # Panel (b): Multi-Scale Retention Bar / Ladder Chart at l_V = 3.47 pc
+    # Panel (b): Asymmetric-Binary (1.0 + 0.5 M_sun, 10 kAU, MW 1.78 a_0) Residual Self-Force |F_net|/F_int
     x1, y1, w1, h1 = 315.0, 38.0, 208.0, 165.0
-    systems = [
-        ("Solar 7kAU", 15.44, (0.82, 0.22, 0.22)),
-        ("WB 10kAU",   21.36, (0.85, 0.40, 0.15)),
-        ("Hyades OC",  100.0, (0.12, 0.58, 0.28)),
-        ("Praesepe",   100.0, (0.12, 0.58, 0.28)),
-        ("Coma Ber",   100.0, (0.12, 0.58, 0.28)),
-        ("NGC 752",    100.0, (0.12, 0.58, 0.28)),
-        ("SPARC 10k",  100.0, (0.12, 0.44, 0.78)),
-        ("CLASH 50k",  100.0, (0.35, 0.25, 0.72)),
-    ]
-    n_sys = len(systems)
-    row_h = h1 / n_sys
-    for idx_s, (lab, pct, col) in enumerate(systems):
-        yc = y1 + h1 - (idx_s + 0.5) * row_h
-        bar_h = row_h * 0.58
-        bar_w = (w1 - 58.0) * (pct / 100.0)
-        c.color_fill(*col)
-        c.color_stroke(0.15, 0.15, 0.15)
-        c.linewidth(0.5)
-        c.rect(x1 + 52.0, yc - 0.5 * bar_h, bar_w, bar_h, fill=True, stroke=True)
-        c.color_fill(0.10, 0.10, 0.10)
-        c.text(x1 + 49.0, yc - 2.5, lab, size=6.6, align="right")
-        c.text(x1 + 54.0 + min(bar_w, w1 - 88.0), yc - 2.5, f"{pct:.1f}%", size=6.4, bold=True)
+    pa = d74["part_a_3level_mw_convergence"]
+    grids = [0, 1, 2]
+    ly_min, ly_max = -9.5, -0.5  # log10(|F_net| / F_int) from 3e-10 to 0.3
 
-    c.color_stroke(0.15, 0.15, 0.15); c.linewidth(0.9); c.rect(x1, y1, w1, h1, fill=False, stroke=True)
+    def mx(i): return x1 + w1 * (0.14 + 0.36 * i)
+    def my(v): return y1 + h1 * (math.log10(max(v, 3e-10)) - ly_min) / (ly_max - ly_min)
+
+    # Shaded green Noether-conservation zone (< 1e-6)
+    c.color_fill(0.87, 0.96, 0.89)
+    c.rect(x1, y1, w1, my(1e-6) - y1, fill=True, stroke=False)
+    # Shaded red momentum-violation zone (> 1e-2)
+    c.color_fill(0.98, 0.88, 0.88)
+    c.rect(x1, my(1e-2), w1, (y1 + h1) - my(1e-2), fill=True, stroke=False)
+
+    pts_pt = [(mx(i), my(pa[i]["F_pointwise_ratio"])) for i in grids]
+    pts_qm = [(mx(i), my(pa[i]["F_qumond_ratio"])) for i in grids]
+    pts_uv = [(mx(i), my(pa[i]["F_uv_direct_ratio"])) for i in grids]
+    pts_ad = [(mx(i), my(pa[i]["F_uv_adjoint_ratio"])) for i in grids]
+
+    c.color_stroke(0.82, 0.15, 0.15); c.linewidth(1.8); c.polyline(pts_pt)
+    c.color_stroke(0.45, 0.45, 0.45); c.linewidth(1.3); c.dash("4 2"); c.polyline(pts_qm); c.dash("")
+    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.8); c.polyline(pts_uv)
+    c.color_stroke(0.10, 0.60, 0.28); c.linewidth(1.3); c.dash("2 2"); c.polyline(pts_ad); c.dash("")
+
+    for i in grids:
+        c.color_fill(0.82, 0.15, 0.15); c.color_stroke(0.1, 0.1, 0.1); c.linewidth(0.5); c.circle(pts_pt[i][0], pts_pt[i][1], 2.8)
+        c.color_fill(0.10, 0.45, 0.78); c.diamond(pts_uv[i][0], pts_uv[i][1], 3.3)
+
+    draw_axes(c, x1, y1, w1, h1, "(b) Asymmetric Binary Self-Force (MW)", "2D Cylindrical Grid Resolution", "log10( |F_net| / F_int )")
     c.color_fill(0.10, 0.10, 0.10)
-    c.text(x1 + 0.5 * w1, y1 + h1 + 7.0, "(b) Vacuum Retention at l_V = 3.47 pc", size=8.5, bold=True, align="center")
-    c.text(x1 + 0.5 * w1, y1 - 24.0, "Effective Phantom-DM Retention (%)", size=8.0, align="center")
-    c.text(x1 + 52.0, y1 - 11.0, "0%", size=6.8, align="center")
-    c.text(x1 + 52.0 + 0.5 * (w1 - 58.0), y1 - 11.0, "50%", size=6.8, align="center")
-    c.text(x1 + w1 - 6.0, y1 - 11.0, "100%", size=6.8, align="center")
+    for i, lab in [(0, "64x120"), (1, "96x180"), (2, "128x240")]:
+        tx = mx(i); c.line(tx, y1, tx, y1 + 3.5); c.text(tx, y1 - 11.0, lab, size=7.0, align="center")
+    for p, lab in [(-9, "1e-9"), (-7, "1e-7"), (-5, "1e-5"), (-3, "1e-3"), (-1, "0.1")]:
+        ty = my(10.0 ** p); c.line(x1, ty, x1 + 3.5, ty); c.text(x1 - 4.0, ty - 2.5, lab, size=6.6, align="right")
+
+    c.color_fill(0.80, 0.12, 0.12); c.text(x1 + 0.5 * w1, my(0.085), "Pointwise C(S): 4.79% (FATAL)", size=6.3, bold=True, align="center")
+    c.color_fill(0.38, 0.38, 0.38); c.text(x1 + 0.5 * w1, my(1.5e-3), "Bare QUMOND (truncation)", size=6.0, align="center")
+    c.color_fill(0.10, 0.45, 0.78); c.text(x1 + 0.5 * w1, my(3.5e-7), "Action L_UV (l_D=0.45 pc): ~4e-9", size=6.3, bold=True, align="center")
+    c.color_fill(0.12, 0.48, 0.22); c.text(x1 + 0.5 * w1, my(1.2e-9), "Exact Noether Zero (1.3e7x lower)", size=6.1, bold=True, align="center")
 
     c.save(PAPER / "fig2_trilemma_window_and_open_clusters.pdf")
 
 
 def make_fig3() -> None:
-    """Fig 3: (a) Pure-F(X) Pareto No-Go Frontier vs Vacuum Saturation; (b) Galileon Acoustic Stability."""
-    c = PDFCanvas(540.0, 230.0)
+    """Fig 3: (a) Pure-F(X) Pareto No-Go Frontier vs Conservative L_UV; (b) Galileon Sound Speed."""
+    c = PDFCanvas(540.0, 232.0)
     with (RESEARCH_RES / "65_wide_binary_sparc_pinch_mechanisms.json").open("r") as f:
         d65 = json.load(f)
 
-    # Panel (a): Pure-F(X) Pareto No-Go (SPARC RMS vs Exact QUMOND WB Boost %)
     x0, y0, w, h = 50.0, 38.0, 208.0, 165.0
-    xm, xM = -1.5, 20.5  # WB boost %
-    ym, yM = 0.112, 0.144  # SPARC RMS dex
+    xm, xM = -1.5, 20.5
+    ym, yM = 0.112, 0.144
 
     def px(b): return x0 + w * (b - xm) / (xM - xm)
     def py(s): return y0 + h * (s - ym) / (yM - ym)
 
-    # Green target box: WB < +2.0% AND SPARC < 0.125 dex
     c.color_fill(0.86, 0.96, 0.88)
     c.rect(px(-1.5), py(0.112), px(2.0) - px(-1.5), py(0.125) - py(0.112), fill=True, stroke=False)
     c.color_stroke(0.15, 0.55, 0.25); c.linewidth(0.8); c.dash("3 2")
@@ -405,7 +379,6 @@ def make_fig3() -> None:
     c.line(x0, py(0.125), x0 + w, py(0.125))
     c.dash("")
 
-    # Plot pure-F(X) Pareto points
     for row in d65["part2_pure_fx_pareto"]:
         b = row["qumond_exact_pct"]
         s = row["sparc_rms"]
@@ -414,13 +387,13 @@ def make_fig3() -> None:
             c.color_fill(*col); c.color_stroke(0.15, 0.15, 0.15); c.linewidth(0.5)
             c.circle(px(b), py(s), 2.5)
 
-    # Plot Vacuum Saturation breakthroughs (Boltzmann & McGaugh at l_V = 3.47 pc!) INSIDE the green box!
+    # Conservative Helmholtz-QUMOND breakthroughs at l_D = 0.45 pc (+0.00% / 0.1215 & +0.01% / 0.1160)
     c.color_fill(0.08, 0.50, 0.82); c.color_stroke(0.05, 0.05, 0.05); c.linewidth(0.7)
-    c.diamond(px(0.34), py(0.1215), 4.2)
+    c.diamond(px(0.00), py(0.1215), 4.2)
     c.color_fill(0.10, 0.60, 0.25)
-    c.diamond(px(0.69), py(0.1160), 4.2)
+    c.diamond(px(0.01), py(0.1160), 4.2)
 
-    draw_axes(c, x0, y0, w, h, "(a) Pure-F(X) Pareto No-Go vs. Saturation", "10-15 kAU Wide-Binary Boost (%)", "83 SPARC Spirals RMS (dex)")
+    draw_axes(c, x0, y0, w, h, "(a) Pure-F(X) Pareto No-Go vs. L_UV", "10-15 kAU Wide-Binary Boost (%)", "83 SPARC Spirals RMS (dex)")
     c.color_fill(0.10, 0.10, 0.10)
     for bt in (0, 5, 10, 15, 20):
         tx = px(bt); c.line(tx, y0, tx, y0 + 3.5); c.text(tx, y0 - 11.0, f"{bt}%", size=7.0, align="center")
@@ -428,18 +401,17 @@ def make_fig3() -> None:
         ty = py(st); c.line(x0, ty, x0 + 3.5, ty); c.text(x0 - 4.0, ty - 2.5, f"{st:.3f}", size=6.6, align="right")
 
     c.color_fill(0.75, 0.18, 0.18); c.text(px(9.5), py(0.134), "Pure F(X): 0/16 Pass", size=6.8, bold=True)
-    c.color_fill(0.08, 0.45, 0.78); c.text(px(2.4), py(0.121), "Vac. Sat. Boltz", size=6.2, bold=True)
-    c.color_fill(0.10, 0.55, 0.22); c.text(px(2.4), py(0.1155), "Vac. Sat. McGaugh", size=6.2, bold=True)
+    c.color_fill(0.08, 0.45, 0.78); c.text(px(2.4), py(0.121), "L_UV Boltz (0.00%)", size=6.2, bold=True)
+    c.color_fill(0.10, 0.55, 0.22); c.text(px(2.4), py(0.1155), "L_UV McGaugh (0.01%)", size=6.2, bold=True)
 
     # Panel (b): Cubic Galileon 1D Perturbation Sound Speed c_r^2 / c^2 vs r (kAU)
     x1, y1, w1, h1 = 315.0, 38.0, 208.0, 165.0
-    lx1, lx2 = 0.5, 2.3   # r in [3.2, 200] kAU
-    ly1, ly2 = -0.8, 3.5  # log10(c_r^2 / c^2) in [0.16, 3160]
+    lx1, lx2 = 0.5, 2.3
+    ly1, ly2 = -0.8, 3.5
 
     def gx(rk): return x1 + w1 * (math.log10(rk) - lx1) / (lx2 - lx1)
     def gy(cr2): return y1 + h1 * (math.log10(max(cr2, 0.16)) - ly1) / (ly2 - ly1)
 
-    # Subluminal green zone c_r^2 <= 1
     c.color_fill(0.86, 0.96, 0.88)
     c.rect(x1, y1, w1, gy(1.0) - y1, fill=True, stroke=False)
     c.color_stroke(0.15, 0.55, 0.25); c.linewidth(0.8); c.dash("3 2")
@@ -474,7 +446,7 @@ def make_fig3() -> None:
 
 
 def main() -> None:
-    print("Generating Paper VII vector PDF figures...")
+    print("Generating upgraded Paper VII vector PDF figures...")
     make_fig1()
     make_fig2()
     make_fig3()

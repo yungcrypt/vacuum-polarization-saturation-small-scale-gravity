@@ -1,10 +1,10 @@
 %PDF-1.4
 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
 2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.0 230.0] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.0 232.0] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 7803 >>
+6 0 obj << /Length 7807 >>
 stream
 0.860 0.960 0.880 rg
 50.00 38.00 33.09 67.03 re f
@@ -73,15 +73,15 @@ stream
 0.080 0.500 0.820 rg
 0.050 0.050 0.050 RG
 0.70 w
-67.40 91.18 m 71.60 86.98 l 67.40 82.78 l 63.20 86.98 l h B
+64.18 91.18 m 68.38 86.98 l 64.18 82.78 l 59.98 86.98 l h B
 0.100 0.600 0.250 rg
-70.71 62.83 m 74.91 58.63 l 70.71 54.43 l 66.51 58.63 l h B
+64.28 62.83 m 68.48 58.63 l 64.28 54.43 l 60.08 58.63 l h B
 0.150 0.150 0.150 RG
 0.90 w
 [] 0 d
 50.00 38.00 208.00 165.00 re S
 0.100 0.100 0.100 rg
-BT /F2 8.5 Tf 61.65 210.00 Td (\(a\) Pure-F\(X\) Pareto No-Go vs. Saturation) Tj ET
+BT /F2 8.5 Tf 75.16 210.00 Td (\(a\) Pure-F\(X\) Pareto No-Go vs. L_UV) Tj ET
 BT /F1 8.0 Tf 93.24 14.00 Td (10-15 kAU Wide-Binary Boost \(%\)) Tj ET
 BT /F1 8.0 Tf 0.0000 1.0000 -1.0000 0.0000 17.00 69.54 Tm (83 SPARC Spirals RMS \(dex\)) Tj ET
 0.100 0.100 0.100 rg
@@ -110,9 +110,9 @@ BT /F1 6.6 Tf 29.83 179.88 Td (0.140) Tj ET
 0.750 0.180 0.180 rg
 BT /F2 6.8 Tf 154.00 151.44 Td (Pure F\(X\): 0/16 Pass) Tj ET
 0.080 0.450 0.780 rg
-BT /F2 6.2 Tf 86.87 84.41 Td (Vac. Sat. Boltz) Tj ET
+BT /F2 6.2 Tf 86.87 84.41 Td (L_UV Boltz \(0.00%\)) Tj ET
 0.100 0.550 0.220 rg
-BT /F2 6.2 Tf 86.87 56.05 Td (Vac. Sat. McGaugh) Tj ET
+BT /F2 6.2 Tf 86.87 56.05 Td (L_UV McGaugh \(0.01%\)) Tj ET
 0.860 0.960 0.880 rg
 315.00 38.00 208.00 30.70 re f
 0.150 0.550 0.250 RG
@@ -179,5 +179,5 @@ xref
 0000000400 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-8255
+8259
 %%EOF
