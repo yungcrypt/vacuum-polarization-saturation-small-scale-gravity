@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "title": "Resolving the Small-Scale Gravity Trilemma: Vacuum Polarization Saturation Across Cassini Quadrupoles, Gaia Wide Binaries, and Open-Cluster Tidal Tails",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "description": "Modified-gravity formulations reproducing the galactic radial acceleration relation (RAR) face a sharp four-way small-scale crisis: Cassini radio tracking of Saturn excludes unscreened external-field quadrupoles Q_2 at 14-18 sigma, Gaia DR3 wide binaries constrain 10-15 kAU velocity boosts near Newtonian gravity, yet nearby open star clusters (Hyades, Praesepe, Coma Berenices, NGC 752) exhibit strong leading-to-trailing tidal-tail asymmetries challenging Newtonian dynamics. Across 16 monotonic interpolating functions we prove a pure-F(X) Pareto no-go (0/16 pass), show that 2D axisymmetric Cubic and Quartic Galileons lose Monge-Ampere ellipticity in QUMOND's negative phantom-density saddle lobes, and derive an exact, strictly convex, quartic Landau-Ginzburg vacuum polarization saturation law S_eff + (l_V/a_0)^2 S_eff^3 = S_QUMOND. At the zero-new-scale value l_V = l_Q/sqrt(K_2) = 3.47 pc (rho_sat = 19.74 M_sun/pc^3, linked directly to the sub-parsec Lyman-alpha condensate clock), Cassini Q_2 drops to +2.27 x 10^-27 s^-2 (0.37 sigma) with exact harmonic r^2 constancy, Gaia wide-binary boosts drop to +0.24-0.69% (0.54-0.89 sigma), all four Plummer open star clusters retain 99.8-100.0% of their MONDian L1/L2 tidal-tail asymmetry, 83 SPARC spirals and cluster cores shift by < 10^-5 dex, and linear CMB/Lyman-alpha perturbations vanish identically.",
+    "creators": [
+      {
+        "name": "Barrett, Peyton Randolph",
+        "affiliation": "Independent Theoretical Physics Research"
+      }
+    ],
+    "keywords": [
+      "modified gravity",
+      "Aether-Scalar-Tensor gravity",
+      "MOND",
+      "Cassini quadrupole",
+      "Gaia wide binaries",
+      "open star clusters",
+      "Vainshtein screening",
+      "vacuum polarization saturation"
+    ],
+    "license": "cc-by-4.0",
+    "language": "eng"
+  }
+}

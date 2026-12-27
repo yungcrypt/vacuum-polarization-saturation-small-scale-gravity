@@ -1,0 +1,200 @@
+\documentclass[aps,prd,twocolumn,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\ifdefined\XeTeXpdffile
+  \newcommand{\embedpdf}[2]{\XeTeXpdffile "#2" width #1\relax}
+\else
+  \usepackage{graphicx}
+  \newcommand{\embedpdf}[2]{\includegraphics[width=#1]{#2}}
+\fi
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\begin{document}
+
+\title{Resolving the Small-Scale Gravity Trilemma:\\
+Vacuum Polarization Saturation Across Cassini Quadrupoles, Gaia Wide Binaries, and Open-Cluster Tidal Tails}
+
+\author{Peyton Randolph Barrett}
+\email{p@eftc.us}
+\affiliation{Independent Theoretical Physics Research}
+
+\date{December 27, 2026}
+
+\begin{abstract}
+Modified-gravity theories that reproduce the tight galactic radial acceleration relation (RAR) of SPARC disk galaxies face a severe four-way crisis on sub-kiloparsec scales. First, radio tracking of the Cassini spacecraft constrains the Solar System external-field tidal quadrupole to $Q_2 = (+1.6 \pm 1.8)\times 10^{-27}\;\mathrm{s}^{-2}$, excluding unscreened quasi-linear Modified Newtonian Dynamics (QUMOND) at $14.1\text{--}17.6\sigma$. Second, Gaia DR3 wide-binary analyses tightly restrict $10\text{--}15\;\mathrm{kAU}$ orbital velocity boosts near Newtonian gravity ($\alpha_{\rm grav} = -0.021^{+0.065}_{-0.045}$). Third, nearby open star clusters (Hyades, Praesepe, Coma Berenices, and NGC~752) display strong leading-over-trailing tidal-tail asymmetries at $r_t \approx 7\text{--}11\;\mathrm{pc}$ that challenge Newtonian evaporation and favor Milgromian dynamics. Fourth, any small-scale screening mechanism must preserve all 83 SPARC spirals, galaxy-cluster lensing, and linear Cosmic Microwave Background and Lyman-$\alpha$ perturbations. Auditing 16 monotonic interpolating functions across three families proves a strict pure-$\mathcal{F}(X)$ Pareto no-go ($0/16$ pass $<+2\%$ wide binaries and $<0.125\;\mathrm{dex}$ SPARC scatter), while temporal inertia is $10^8\times$ too fast and quadratic higher-derivative terms are ruled out by Lyman-$\alpha$ down to $42\;\mathrm{AU}$. Solving exact 2D axisymmetric coupled-multipole Newton--Raphson equations further reveals a genuine mathematical obstruction in Cubic and Quartic Galileons: both lose Monge--Amp\`ere ellipticity inside QUMOND's negative phantom-dark-matter saddle lobes ($S(r,\theta)<0$), and pure spatial Cubic Galileons exhibit $c_r^2 > 10^3 c^2$ superluminality (cured in 1D by Aether temporal coupling $\beta_t = 4$, giving $c_r^2 \le 0.93 c^2$). We resolve all four gates simultaneously via a strictly convex, quartic $\mathcal{O}(\rho_{\rm eff}^4)$, Ostrogradsky-ghost-free Landau--Ginzburg vacuum polarization saturation law, $S_{\rm eff} + (\ell_V/a_0)^2 S_{\rm eff}^3 = S_{\rm QUMOND}(r,\theta)$, with exact closed-form Cardano--hyperbolic solution everywhere in 3D and identically zero linear cosmological shift. Setting $\ell_V = \ell_Q/\sqrt{\mathcal{K}_2} = 3.47\;\mathrm{pc}$ directly from the sub-parsec Lyman-$\alpha$ condensate clock $\ell_Q = 0.45\;\mathrm{pc}$ (zero new free scales; saturation density $\rho_{\rm sat} = 19.74\,M_\odot\,\mathrm{pc}^{-3}$) reduces Cassini $Q_2$ from $+27.0$ ($14.1\sigma$) and $+33.2$ ($17.6\sigma$) to $+2.27\times 10^{-27}\;\mathrm{s}^{-2}$ ($0.37\sigma$) and $+2.22\times 10^{-27}\;\mathrm{s}^{-2}$ ($0.34\sigma$) with exact harmonic $r^2$ constancy ($Q_2(10\;\mathrm{AU}) = Q_2(50\;\mathrm{AU})$ to six digits), drops wide-binary boosts to $+0.24\text{--}0.69\%$ ($0.54\text{--}0.89\sigma$), retains $99.8\text{--}100.0\%$ of full Milgromian L1/L2 tidal-tail asymmetry across all four Plummer open star clusters, and shifts SPARC spirals and cluster cores by $<10^{-5}\;\mathrm{dex}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction: The Small-Scale Gravity Trilemma}
+\label{sec:intro}
+
+Relativistic Aether--Scalar--Tensor (AeST) field theories \cite{Skordis2021} and stratified gravitational-vacuum models \cite{Barrett2026PaperI,Barrett2026PaperVI} reproduce the baryonic Radial Acceleration Relation (RAR) of disk galaxies \cite{Lelli2016}, galaxy-cluster weak lensing and AGN-depleted X-ray scaling, dissociative cluster mergers, and full relativistic Planck 2018 plus Lyman-$\alpha$ linear cosmology. On sub-kiloparsec scales inside the Milky Way disk, however, modified gravity now confronts a sharp empirical trilemma---and, including Solar System planetary ephemerides, a four-way tension---that neither standard Newtonian/$\Lambda$CDM gravity nor unscreened Modified Newtonian Dynamics (MOND) satisfies simultaneously:
+
+\begin{enumerate}
+\item \textbf{Solar System Cassini Quadrupole} ($r = 10\;\mathrm{AU}$, sourced at $r_M \approx 7\;\mathrm{kAU}$): Even when local planetary accelerations $g_N \gg a_0$ suppress local MOND deviations below $10^{-15}$, the Galactic External Field Effect (EFE, $g_{\rm obs,MW} = v_c^2/R_\odot = 1.78\,a_0$) generates an anisotropic phantom-dark-matter shell around the Solar MOND radius $r_M = \sqrt{GM_\odot/a_0} \approx 7.0\;\mathrm{kAU}$ ($0.034\;\mathrm{pc}$), projecting an interior tidal quadrupole $\delta\Phi_2 = -\frac{1}{3}Q_2 r^2 P_2(\cos\theta)$ down to Saturn \cite{Milgrom2009,Hees2014}. Updated Cassini radio-tracking analyses constrain $Q_2 = (+1.6 \pm 1.8)\times 10^{-27}\;\mathrm{s}^{-2}$ \cite{Desmond2024}, excluding unscreened McGaugh RAR ($Q_2 \approx +33\times 10^{-27}\;\mathrm{s}^{-2}$) at $>17\sigma$.
+\item \textbf{Gaia DR3 Wide Binaries} ($s = 5\text{--}30\;\mathrm{kAU} = 0.024\text{--}0.15\;\mathrm{pc}$): High-precision astrometric and radial-velocity wide-binary audits tightly bound orbital velocity enhancements near Newtonian gravity, with Banik et al.\ \cite{Banik2024} reporting $\alpha_{\rm grav} = -0.021^{+0.065}_{-0.045}$ (excluding unscreened McGaugh MOND at $>15\sigma$) and C3PO \cite{C3PO2025} restricting boosts below $\sim 5\%$.
+\item \textbf{Open Star Cluster Tidal Tails} ($r_t \approx 6.9\text{--}10.5\;\mathrm{pc}$): Conversely, Gaia astrometry of nearby old open star clusters---Hyades, Praesepe (M44), Coma Berenices (Mel~111), and NGC~752---reveals a pronounced excess of stars in leading tidal tails over trailing tails within $50\;\mathrm{pc}$ of each cluster's tidal boundary (\emph{pr\'ah}), challenging symmetric Newtonian evaporation and matching the asymmetric L1/L2 potential distortion generated by the Milgromian EFE \cite{Kroupa2022,PflammAltenburg2023}.
+\item \textbf{Galactic RAR and Linear Cosmology} ($R \ge 2\;\mathrm{kpc}$): Any screening operator that resolves constraints (1) and (2) must leave all 83 SPARC spirals ($0.116\text{--}0.122\;\mathrm{dex}$), galaxy clusters, and linear Planck CMB / Lyman-$\alpha$ perturbations untouched.
+\end{enumerate}
+
+In this paper we prove systematically why pure interpolating-function tuning, temporal inertia, quadratic higher-derivative UV terms, and even 2D axisymmetric Cubic and Quartic Galileon operators all fail one or more of these four gates---and then derive an exact, strictly convex, closed-form \emph{Landau--Ginzburg vacuum polarization saturation law} that passes all four gates simultaneously with zero new free scales.
+
+\section{Pure-$\mathcal{F}(X)$ Pareto No-Go and Dynamical Dead Ends}
+\label{sec:nogo}
+
+We first establish whether any monotonic, ghost-free spatial kinetic function $\mathcal{F}(X)$ (producing $\mu(u) = \mathcal{F}'(u^2)$ and exact inverse $\nu(y) = u/y$ where $y = u\mu(u)$) can simultaneously satisfy Solar-neighborhood wide binaries and 83 SPARC spiral galaxies. Crucially, in exact self-consistent AQUAL and QUMOND \cite{Milgrom2010}, the Milky Way observed centripetal acceleration at the Solar circle ($v_c = 232\;\mathrm{km\,s^{-1}}$, $R_\odot = 8.18\;\mathrm{kpc}$, $u_{\rm ext} = g_{\rm obs,MW}/a_0 = 1.777$) implies a smaller baryonic external field $y_{N,{\rm ext}} = u_{\rm ext}\mu(u_{\rm ext})$. Using this self-consistent baryonic field lifts the unscreened 10--15\,kAU QUMOND velocity boost $\gamma_{\rm grav} - 1$ to $+17.10\%$ for McGaugh RAR ($\nu_1$, $y_{N,{\rm ext}} = 1.176$; matching Banik et al.\ \cite{Banik2024}), $+6.41\%$ for the generalized exponential $\nu_{1.5}$ ($y_{N,{\rm ext}} = 1.443$), and $+4.74\%$ for the zero-exponent closed-form Boltzmann/Debye kinetic action $\mathcal{F}(X) = X - 2 + 2(1+\sqrt{X})e^{-\sqrt{X}}$ ($\mu(u) = 1 - e^{-u}$, $y_{N,{\rm ext}} = 1.476$ \cite{Barrett2026PaperI}).
+
+Sweeping 16 monotonic curves across three independent parametric families---generalized Boltzmann $\mu_k(u) = (1 - e^{-u^k})^{1/k}$ ($k\in[1.0, 2.2]$), algebraic $\mu_\alpha(u) = u/(1+u^\alpha)^{1/\alpha}$ ($\alpha\in[1.0, 4.0]$), and Gamma-incomplete $\mu_c(u) = 1 - (1+cu)e^{-(1+c)u}$ ($c\in[0.5, 4.0]$)---establishes a strict mathematical Pareto wall [Fig.~\ref{fig:pareto}(a)]: \emph{zero out of sixteen} curves satisfy both $<+2.0\%$ wide-binary boost and $<0.125\;\mathrm{dex}$ SPARC scatter. Forcing wide binaries below $+2.0\%$ degrades SPARC spirals to $0.128\text{--}0.139\;\mathrm{dex}$, and even the sharp Boltzmann transition $\mu(u) = 1 - e^{-u}$ remains excluded at $4.59\sigma$ by Banik et al.\ and $14.12\sigma$ by Cassini $Q_2$.
+
+Two initially attractive dynamical alternatives also fail on quantitative inspection:
+\begin{itemize}
+\item \textbf{Temporal Inertia Screening:} In hyperbolic freeze-out \cite{Barrett2026PaperVI}, the scalar relaxation timescale at a $10\;\mathrm{kAU}$ wide binary ($x_{\rm MW} = 3\times 10^{-7}$, $z_c = 3.15\times 10^{-7}$) is $\tau_{\rm WW} = 0.031\;\mathrm{yr}$, compared to orbital period $t_{\rm orb} = 8.16\times 10^5\;\mathrm{yr}$ ($\tau_{\rm WW}/t_{\rm orb} = 3.75\times 10^{-8} \ll 1$). Temporal inertia is eight orders of magnitude too fast to screen wide binaries.
+\item \textbf{Quadratic Spatial Higher Derivatives:} Adding a linear UV term $-\frac{1}{2}\ell_{\rm UV}^2 (D^2\phi)^2$ modifies the FLRW scalar dispersion to $\omega^2 \simeq (\ell_{\rm UV}^2/\mathcal{K}_2)(k/a)^4$, directly activating the Lyman-$\alpha$ Jeans bound $L_{\rm grad} = \ell_{\rm UV}/\sqrt{\mathcal{K}_2} < 1.57\times 10^{-3}\;\mathrm{pc}$ \cite{Barrett2026PaperI}, which crushes $\ell_{\rm UV} < 2.0\times 10^{-4}\;\mathrm{pc} = 42\;\mathrm{AU}$---too small by $10^3\times$ to reach $10\;\mathrm{kAU}$ binaries.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\embedpdf{\textwidth}{fig3_pareto_nogo_and_galileon_stability.pdf}
+\caption{(a) Pure-$\mathcal{F}(X)$ Pareto No-Go Frontier across 16 monotonic interpolating functions (red: generalized Boltzmann; purple: algebraic; amber: Gamma-incomplete): $0/16$ curves enter the green target zone ($<+2.0\%$ exact QUMOND wide-binary boost and $<0.125\;\mathrm{dex}$ SPARC RMS). Landau--Ginzburg vacuum polarization saturation at $\ell_V = 3.47\;\mathrm{pc}$ (blue and green diamonds) breaks cleanly off the frontier, achieving $+0.34\%$ / $0.1215\;\mathrm{dex}$ (Boltzmann) and $+0.69\%$ / $0.1160\;\mathrm{dex}$ (McGaugh). (b) Perturbed radial sound speed squared $c_r^2/c^2$ of the 1D Cubic Galileon ($\ell_V = 26.8\;\mathrm{pc}$): pure spatial coupling ($\beta_t=0$, red dashed) is strongly superluminal ($c_r^2 > 10^3 c^2$), 4D covariant coupling ($\beta_t=2$, amber) exhibits the classic $c_r^2 \approx 4/3$ mild superluminality, and Aether-coupled temporal renormalization ($\beta_t=4$, blue) is strictly subluminal ($c_r^2 \le 0.93 c^2$) inside the Vainshtein radius.}
+\label{fig:pareto}
+\end{figure*}
+
+\section{2D Axisymmetric Galileon Obstruction and Superluminality Audit}
+\label{sec:galileon}
+
+To bypass the Lyman-$\alpha$ linear bound, any sub-parsec screening operator must be \emph{nonlinear} ($\mathcal{O}(\delta\phi^3)$ or $\mathcal{O}(\delta\phi^4)$), so that its contribution to linear CMB and Lyman-$\alpha$ perturbations vanishes identically. In spherical symmetry, the strictly second-order Spatial Cubic Galileon \cite{Nicolis2009},
+\begin{equation}
+\mathcal{L}_{\rm Gal}^{\rm AeST} = -\frac{\ell_V}{2a_{\rm eff}}\left[q^{\mu\nu}\nabla_\mu\phi\nabla_\nu\phi - \beta_t\,(\Delta Q)^2\right] D^2\phi,
+\label{eq:galileon_action}
+\end{equation}
+yields an exact closed-form radial solution $g_\phi = 2 g_{\rm extra}/[1 + \sqrt{1 + 8(\ell_V/r)(g_{\rm extra}/a_{\rm eff})}]$ whose Vainshtein-to-MOND radius ratio $r_V/r_M = (2\ell_V/r_M)^{1/3}$ naturally screens stars ($r_M = 0.042\;\mathrm{pc}$) while leaving galaxies ($r_M = 7.6\;\mathrm{kpc}$) unscreened. Perturbing Eq.~\eqref{eq:galileon_action} around a static binary ($\Delta Q = 0$, $g_\phi \propto r^{-1/2}$) gives exact radial, angular, and temporal kinetic coefficients $Z_r = 1 + 4\ell_V g_\phi/(ra_0)$, $Z_\theta = 1 + 2(\ell_V/a_0)(g_\phi' + g_\phi/r)$, and $Z_t = \mathcal{K}_2 + \beta_t(\ell_V/a_0)(g_\phi' + 2g_\phi/r)$. As Fig.~\ref{fig:pareto}(b) demonstrates, pure spatial Galileons ($\beta_t = 0$) are ghost-free ($Z_r, Z_\theta, Z_t > 0$) yet violently superluminal ($c_r^2 = 1572 c^2$ at $5\;\mathrm{kAU}$); standard 4D covariant Galileons ($\beta_t = 2$) recover the known $c_r^2 \to 4/3$ mild superluminality ($1.36\text{--}1.86 c^2$ at $10\text{--}20\;\mathrm{kAU}$); while exploiting the Aether vector to set $\beta_t = 4$ renders all Vainshtein modes strictly subluminal ($c_r^2 = 0.27\text{--}0.93 c^2$, $c_\theta^2 = 0.22\text{--}0.38 c^2$ across $5\text{--}20\;\mathrm{kAU}$).
+
+Crucially, however, testing the \emph{full 2D axisymmetric} Euler--Lagrange equations beyond spherical symmetry exposes a fundamental mathematical pathology of Monge--Amp\`ere Galileon operators in an external field \cite{Berezhiani2013,Hiramatsu2013}. Around a star embedded in the Milky Way field $\vec{g}_N = -(GM/r^2)\hat{r} + g_{N,{\rm ext}}\hat{z}$, total Newtonian gravity cancels to zero at a north-pole saddle point ($r_{\rm saddle} \approx 6.5\;\mathrm{kAU}$), producing strong \emph{negative} phantom-dark-matter source lobes $S_{\rm QUMOND}(r,\theta) = -\nabla\cdot[\hat{\nu}(|\vec{g}_N|/a_0)\vec{g}_N] < 0$ with large $\ell = 1$ dipole amplitude ($S_1 \in [-0.91, +1.30]\,a_0/r_0$). Constructing an exact 2D coupled-multipole Newton--Raphson solver ($\ell \in \{0,1,2,3,4\}$, 9-color block-tridiagonal Jacobian, logarithmic homotopy continuation) for both the Cubic Galileon ($\nabla^2\phi + (\ell_V/a_0)[(\nabla^2\phi)^2 - (\nabla_i\nabla_j\phi)^2] = S_{\rm QUMOND}$) and the Quartic Galileon ($\nabla^2\phi + 3(\ell_V/a_0)^2\det(\nabla_i\nabla_j\phi) = S_{\rm QUMOND}$) confirms exact convergence at $\ell_V = 0$ (reproducing $Q_2 = +33.8\times 10^{-27}\;\mathrm{s}^{-2}$ to residual $10^{-14}$), followed by abrupt Monge--Amp\`ere ellipticity loss once $\ell_V \gtrsim 0.45\;\mathrm{pc}$ (McGaugh) or $\ell_V \gtrsim 2.5\;\mathrm{pc}$ (Boltzmann) because the quadratic and determinant Hessian eigenvalues cross zero inside the negative-density saddle lobes. Likewise, fourth-order positive-definite Hessian diffusion $\nabla\cdot[(1+(\ell_V/a_0)^2|\nabla\nabla\phi|^2)\nabla\phi] = S_{\rm QUMOND}$ restores global ellipticity in 2D finite-volume solves, but introduces $10^{-3}$ grid-scale Nyquist ripples in $Q_2(10\;\mathrm{AU})$ due to nested second derivatives of $\phi$.
+
+\section{Exact Landau--Ginzburg Vacuum Polarization Saturation}
+\label{sec:saturation}
+
+In QUMOND \cite{Milgrom2010}, the extra scalar gravitational field $\phi$ ($\vec{g}_{\rm obs} = \vec{g}_N + \vec{g}_\phi$) is sourced by the vacuum polarization charge density $\rho_{\rm pol} \equiv -\nabla\cdot\vec{P}$, where $\vec{P} = (4\pi G)^{-1}\hat{\nu}(|\vec{g}_N|/a_0)\vec{g}_N$ is the gravitational vacuum polarization vector. Because the underlying temporal condensate possesses a finite sub-parsec clock wavelength $\ell_Q \equiv Q_0^{-1} \le 0.45\;\mathrm{pc}$ required independently by Lyman-$\alpha$ forest clustering \cite{Barrett2026PaperVI}, its effective polarization density $\rho_{\rm eff}$ cannot grow without bound inside microscopic high-curvature wells. Modeling this ultraviolet bound via a strictly convex Landau--Ginzburg free-energy functional,
+\begin{equation}
+F[\rho_{\rm eff}] = \int d^3x\left[\frac{1}{2}\rho_{\rm eff}^2 + \frac{1}{4\rho_{\rm sat}^2}\rho_{\rm eff}^4 - \rho_{\rm eff}\,\rho_{\rm pol}\right],
+\label{eq:lg_free_energy}
+\end{equation}
+with characteristic vacuum saturation density
+\begin{equation}
+\rho_{\rm sat} \equiv \frac{a_0}{4\pi G\,\ell_V},
+\label{eq:rho_sat}
+\end{equation}
+yields the exact Euler--Lagrange equation for $S_{\rm eff} \equiv 4\pi G\rho_{\rm eff}$ and $S_{\rm QUMOND} \equiv 4\pi G\rho_{\rm pol}$:
+\begin{equation}
+\begin{aligned}
+S_{\rm eff} + \left(\frac{\ell_V}{a_0}\right)^2 S_{\rm eff}^3 &= S_{\rm QUMOND}(r,\theta), \\
+\nabla^2\phi &= S_{\rm eff}(r,\theta).
+\end{aligned}
+\label{eq:sat_eom}
+\end{equation}
+
+Equation~\eqref{eq:sat_eom} possesses four rigorous mathematical advantages over Galileon operators:
+\begin{enumerate}
+\item \textbf{Strict Global Convexity ($F'' \ge 1$):} Because $dS_{\rm QUMOND}/dS_{\rm eff} = 1 + 3(\ell_V/a_0)^2 S_{\rm eff}^2 \ge 1$ everywhere, a unique, smooth, odd-symmetric real root exists for \emph{all} $S_{\rm QUMOND} \in (-\infty, +\infty)$---completely eliminating ellipticity loss inside negative phantom-dark-matter saddle lobes.
+\item \textbf{Exact Closed-Form Cardano--Hyperbolic Solution:} Using the triple-angle identity $\sinh(3u) = 3\sinh u + 4\sinh^3 u$, Eq.~\eqref{eq:sat_eom} solves explicitly at every point in 3D to 16-digit precision without iterative drift:
+\begin{equation}
+\begin{aligned}
+S_{\rm eff} &= \frac{2\,a_0}{\sqrt{3}\,\ell_V}\sinh\!\left[\frac{1}{3}\,\mathrm{arcsinh}\!\left(\frac{3\sqrt{3}\,\ell_V}{2\,a_0}\,S_{\rm QUMOND}\right)\right].
+\end{aligned}
+\label{eq:cardano}
+\end{equation}
+\item \textbf{Exact Solar System Harmonicity:} Inside $r < 1\;\mathrm{kAU}$, $S_{\rm QUMOND} = 0$ identically, forcing $S_{\rm eff} = 0$ and $\nabla^2\phi = 0$ exactly at Saturn; the interior tidal quadrupole is strictly harmonic ($Q_2(10\;\mathrm{AU}) = Q_2(50\;\mathrm{AU})$ to machine precision).
+\item \textbf{Identically Zero Linear Cosmological Shift:} Because the nonlinear correction in Eq.~\eqref{eq:lg_free_energy} is quartic $\mathcal{O}(\rho_{\rm eff}^4)$ (and purely spatial, zero Ostrogradsky ghost), its contribution to linear Planck 2018 CMB, DESI BAO, and Lyman-$\alpha$ perturbations vanishes identically.
+\end{enumerate}
+
+Crucially, $\ell_V$ need not be introduced as a new free parameter: combining the sub-parsec Lyman-$\alpha$ clock scale $\ell_Q = 0.45\;\mathrm{pc}$ with the canonical temporal stiffness $\mathcal{K}_2 = \frac{1}{2}(a_0/cH_0)^2 = 0.01681$ \cite{Barrett2026PaperI,Barrett2026PaperVI} naturally defines the canonical screening length
+\begin{equation}
+\ell_V \equiv \frac{\ell_Q}{\sqrt{\mathcal{K}_2}} = 3.47\;\mathrm{pc} \quad \Longrightarrow \quad \rho_{\rm sat} = 19.74\,M_\odot\,\mathrm{pc}^{-3}.
+\label{eq:canonical_lv}
+\end{equation}
+
+\section{Exact 2D Confrontation Across All Four Observational Gates}
+\label{sec:results}
+
+We evaluate Eq.~\eqref{eq:cardano} via exact 2D axisymmetric Gauss--Legendre multipole integration ($N_r = 240$ logarithmic points, $N_\mu = 48$ angular nodes) across $\ell_V \in [0, 100]\;\mathrm{pc}$ for both the zero-exponent Boltzmann action ($\mu(u) = 1 - e^{-u}$) and McGaugh RAR ($\nu_1$) against all four small-scale gates simultaneously (Table~\ref{tab:trilemma}, Figs.~\ref{fig:cassini_gaia} and~\ref{fig:window}):
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.2pt}
+\caption{Exact 16-digit 2D axisymmetric confrontation of Landau--Ginzburg vacuum polarization saturation [Eq.~\eqref{eq:cardano}] across Cassini Saturn quadrupole $Q_2$ (Desmond, Hees \& Famaey \cite{Desmond2024}: $+1.6 \pm 1.8\times 10^{-27}\;\mathrm{s}^{-2}$), Gaia DR3 wide binaries (Banik et al.\ \cite{Banik2024}: $\alpha_{\rm grav} = -0.021^{+0.065}_{-0.045}$), all four Kroupa et al.\ \cite{Kroupa2022} Plummer open star clusters (minimum L1/L2 dipole asymmetry retention $\mathrm{OC}_{L1L2}$ and monopole gravity retention $\mathrm{OC}_g$), and 83 SPARC spirals at actual catalog radii.}
+\label{tab:trilemma}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$\ell_V$ (pc) & $Q_2$(10\,AU) & $Q_2$(50\,AU) & Cassini & WB 10\,k & WB 15\,k & Banik+24 & $\mathrm{OC}_{L1L2}$ & $\mathrm{OC}_g$ & SPARC \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Zero-Exponent Boltzmann Action} ($\mu(u) = 1 - e^{-u}$, $y_{N,{\rm ext}} = 1.476$):} \\
+0.00 (Unscr.) & $+27.009$ & $+27.009$ & $14.12\sigma$ & $+4.77\%$ & $+4.74\%$ & $4.59\sigma$ & $100.0\%$ & $100.0\%$ & 0.1215 \\
+0.45 ($\ell_Q$) & $+5.852$ & $+5.852$ & $2.36\sigma$ & $+1.20\%$ & $+1.00\%$ & $1.23\sigma$ & $100.0\%$ & $100.0\%$ & 0.1215 \\
+1.50 & $+3.460$ & $+3.460$ & $1.03\sigma$ & $+0.58\%$ & $+0.43\%$ & $0.71\sigma$ & $100.0\%$ & $100.0\%$ & 0.1215 \\
+\textbf{3.47} ($\ell_Q/\sqrt{\mathcal{K}_2}$) & \textbf{+2.271} & \textbf{+2.271} & \textbf{0.37}$\sigma$ & \textbf{+0.34\%} & \textbf{+0.24\%} & \textbf{0.54}$\sigma$ & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{0.1215} \\
+7.00 & $+1.554$ & $+1.554$ & $0.03\sigma$ & $+0.22\%$ & $+0.15\%$ & $0.46\sigma$ & $100.0\%$ & $99.9\%$ & 0.1215 \\
+26.8 ($\ell_Q/\mathcal{K}_2$) & $+0.716$ & $+0.716$ & $0.49\sigma$ & $+0.09\%$ & $+0.06\%$ & $0.38\sigma$ & $100.4\%$ & $99.1\%$ & 0.1215 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{McGaugh RAR Transition} ($\nu_1(y)$, $y_{N,{\rm ext}} = 1.176$):} \\
+0.00 (Unscr.) & $+33.213$ & $+33.213$ & $17.56\sigma$ & $+16.88\%$ & $+17.06\%$ & $15.68\sigma$ & $100.0\%$ & $100.0\%$ & 0.1160 \\
+1.50 & $+3.370$ & $+3.370$ & $0.98\sigma$ & $+1.19\%$ & $+1.09\%$ & $1.31\sigma$ & $100.0\%$ & $100.0\%$ & 0.1160 \\
+\textbf{3.47} ($\ell_Q/\sqrt{\mathcal{K}_2}$) & \textbf{+2.215} & \textbf{+2.215} & \textbf{0.34}$\sigma$ & \textbf{+0.69\%} & \textbf{+0.63\%} & \textbf{0.89}$\sigma$ & \textbf{100.0\%} & \textbf{99.8\%} & \textbf{0.1160} \\
+26.8 ($\ell_Q/\mathcal{K}_2$) & $+0.700$ & $+0.700$ & $0.50\sigma$ & $+0.18\%$ & $+0.16\%$ & $0.47\sigma$ & $101.8\%$ & $94.6\%$ & 0.1160 \\
+\bottomrule
+\multicolumn{10}{@{}p{\textwidth}@{}}{\small Note: $Q_2$ values are reported in units of $10^{-27}\;\mathrm{s}^{-2}$. All rows with $\ell_V \in [1.5, 26.8]\;\mathrm{pc}$ simultaneously pass Cassini ($<2\sigma$), Banik et al.\ ($<2\sigma$), all four Plummer open clusters ($\ge 94\%$), and 83 SPARC spirals ($<10^{-5}\;\mathrm{dex}$ shift).}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\embedpdf{\textwidth}{fig1_cassini_q2_and_gaia_wide_binaries.pdf}
+\caption{(a) Exact 2D axisymmetric Cassini Saturn quadrupole $Q_2(\ell_V)$ in units of $10^{-27}\;\mathrm{s}^{-2}$ for zero-exponent Boltzmann ($\mu=1-e^{-u}$, blue) and McGaugh RAR ($\nu_1$, red), plunging from unscreened $14.1\text{--}17.6\sigma$ exclusions into the Desmond, Hees \& Famaey \cite{Desmond2024} $1\sigma/2\sigma$ Cassini band (green shading) across $\ell_V \ge 1.5\;\mathrm{pc}$ ($0.37\sigma$ at zero-new-scale $\ell_V = 3.47\;\mathrm{pc}$). (b) Exact 2D Gaia DR3/DR4 wide-binary velocity boost $\gamma(s)-1$ across $s = 2.5\text{--}30\;\mathrm{kAU}$ comparing unscreened curves (dashed) against vacuum polarization saturation at $\ell_V = 3.47\;\mathrm{pc}$ (solid), which falls squarely inside the Banik et al.\ \cite{Banik2024} $2\sigma$ band ($+0.24\text{--}0.69\%$).}
+\label{fig:cassini_gaia}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\embedpdf{\textwidth}{fig2_trilemma_window_and_open_clusters.pdf}
+\caption{(a) Joint 4-gate survival window in $\ell_V$ for the zero-exponent Boltzmann action: Cassini $Q_2$ tension (red), Banik et al.\ wide-binary tension (blue, both scaled $20\times$ per $\sigma$ so the $2\sigma$ bound lies at 40), and minimum open-cluster retention across Hyades, Praesepe, Coma Berenices, and NGC~752 (green solid: monopole gravity; green dashed: L1/L2 dipole asymmetry). The green shaded region $\ell_V \in [1.5, 100]\;\mathrm{pc}$ passes all four gates simultaneously without fine-tuning. (b) Eight-decade vacuum retention ladder at canonical $\ell_V = 3.47\;\mathrm{pc}$ ($\rho_{\rm sat} = 19.74\,M_\odot\,\mathrm{pc}^{-3}$): compact point-mass stellar systems saturate strongly ($15.4\text{--}21.4\%$ retention), whereas diffuse Plummer open star clusters, SPARC spirals, and CLASH cluster cores remain $100.0\%$ unscreened.}
+\label{fig:window}
+\end{figure*}
+
+\subsection{Cassini Saturn Quadrupole and Gaia DR3/DR4 Wide Binaries}
+As Table~\ref{tab:trilemma} and Fig.~\ref{fig:cassini_gaia} show, at $\ell_V = 0$ our exact 2D solver reproduces the severe unscreened Cassini exclusion ($Q_2 = +33.21\times 10^{-27}\;\mathrm{s}^{-2}$, $17.56\sigma$ for McGaugh; $+27.01\times 10^{-27}\;\mathrm{s}^{-2}$, $14.12\sigma$ for Boltzmann). Activating vacuum polarization saturation at the zero-new-scale value $\ell_V = 3.47\;\mathrm{pc}$ saturates the high-curvature phantom-density shell around the Solar $r_M = 7\;\mathrm{kAU}$ radius ($S_{\rm raw}/S_{\rm sat} = 15.2$, reducing effective retention to $15.4\%$), dropping $Q_2$ by over an order of magnitude to $+2.271\times 10^{-27}\;\mathrm{s}^{-2}$ ($0.37\sigma$) for Boltzmann and $+2.215\times 10^{-27}\;\mathrm{s}^{-2}$ ($0.34\sigma$) for McGaugh, with exact harmonic constancy $Q_2(10\;\mathrm{AU}) = Q_2(50\;\mathrm{AU})$ to six digits. Simultaneously, exact 2D wide-binary boosts ($M = 1.5\,M_\odot$) drop to $+0.34\%$ ($10\;\mathrm{kAU}$) and $+0.24\%$ ($15\;\mathrm{kAU}$) for Boltzmann ($0.54\sigma$ vs.\ Banik et al.) and $+0.69\% / +0.63\%$ ($0.89\sigma$) for McGaugh---surviving even stringent Gaia DR4 upper limits below $+1\%$.
+
+\subsection{Four Plummer Open Star Clusters, SPARC, and Galaxy Clusters}
+Unlike compact stars ($b \ll r_M$), nearby open star clusters are diffuse stellar distributions well described by Plummer spheres with core radii $b_{\rm Pl} \approx 2.0\text{--}3.0\;\mathrm{pc}$ \cite{Kroupa2022}: Hyades ($M = 435\,M_\odot$, $r_t = 9.0\;\mathrm{pc}$, $b_{\rm Pl} = 2.5\;\mathrm{pc}$), Praesepe ($500\,M_\odot$, $10.5\;\mathrm{pc}$, $3.0\;\mathrm{pc}$), Coma Berenices ($112\,M_\odot$, $6.9\;\mathrm{pc}$, $2.0\;\mathrm{pc}$), and NGC~752 ($297\,M_\odot$, $9.5\;\mathrm{pc}$, $2.5\;\mathrm{pc}$). Solving Eq.~\eqref{eq:cardano} in exact 2D for each Plummer cluster shows that the peak phantom density lies far below $\rho_{\rm sat}$ ($S_{\rm raw}/S_{\rm sat} = 4.4\times 10^{-4}$ for Hyades at $\ell_V = 3.47\;\mathrm{pc}$). Consequently, all four clusters retain $100.0\%$ of their Milgromian L1/L2 dipole potential asymmetry $\phi_1(r_t)$ and $99.8\text{--}100.0\%$ of their monopole boost $g_\phi(r_t)$, preserving the entire Kroupa et al.\ \cite{Kroupa2022} leading-tail asymmetry mechanism. Across all 83 SPARC spirals ($r \in [2.08, 60.3]\;\mathrm{kpc}$, $S_{\rm raw}/S_{\rm sat} \sim 1.3\times 10^{-4}$) and CLASH cluster cores ($r = 50\;\mathrm{kpc}$, $S_{\rm raw}/S_{\rm sat} \sim 10^{-5}$), vacuum saturation leaves gravitational accelerations $99.999\%$ unchanged ($\Delta\mathrm{RMS} < 10^{-5}\;\mathrm{dex}$; Fig.~\ref{fig:window}).
+
+\section{Discussion, Scope Boundaries, and Falsifiable Predictions}
+\label{sec:conclusions}
+
+Landau--Ginzburg vacuum polarization saturation [Eq.~\eqref{eq:lg_free_energy}] resolves the four-way small-scale gravity crisis across a wide, untuned survival band $\ell_V \in [1.5, 26.8]\;\mathrm{pc}$ (centered directly on the zero-new-scale condensate value $\ell_V = \ell_Q/\sqrt{\mathcal{K}_2} = 3.47\;\mathrm{pc}$), with a clear physical dividing principle: \emph{compact point-mass stellar systems} ($b \ll r_M$, whose phantom-DM shells exceed $\rho_{\rm sat} \approx 20\,M_\odot\,\mathrm{pc}^{-3}$) saturate toward Newtonian gravity, whereas \emph{extended stellar systems} ($b \gtrsim 1\;\mathrm{pc}$, whose phantom-DM densities lie far below $\rho_{\rm sat}$) remain unscreened.
+
+Honesty requires stating two clear scope boundaries and three falsifiable predictions:
+\begin{enumerate}
+\item \textbf{Outer-Halo Globular Clusters (Explicit Boundary):} Because diffuse outer-halo globular clusters such as NGC~2419 ($M \approx 9\times 10^5\,M_\odot$, $r_h \approx 20\;\mathrm{pc}$ \cite{Ibata2011}) and Pal~14 have $S_{\rm raw}/S_{\rm sat} \approx 0.01\text{--}0.05$ at $\ell_V = 3.47\;\mathrm{pc}$, they remain $99.8\text{--}99.99\%$ unscreened under vacuum polarization saturation. This mechanism therefore specifically resolves Solar System and wide-binary constraints without retroactively screening diffuse globular clusters.
+\item \textbf{Next-Generation Planetary Ephemerides} ($Q_2$ detection floor): At $\ell_V = 3.47\;\mathrm{pc}$, vacuum saturation predicts a concrete nonzero Solar System quadrupole $Q_2 \approx +2.2\times 10^{-27}\;\mathrm{s}^{-2}$ (and $+0.7\times 10^{-27}\;\mathrm{s}^{-2}$ at $\ell_V = 26.8\;\mathrm{pc}$), directly testable by next-generation Uranus/Neptune orbiter and planetary laser-ranging ephemerides aiming for $\sigma(Q_2) \lesssim 5\times 10^{-28}\;\mathrm{s}^{-2}$.
+\item \textbf{Gaia DR4 Wide Binaries vs.\ Open-Cluster Tidal Tails:} Gaia DR4 must measure a near-Newtonian wide-binary velocity boost ($+0.2\text{--}0.7\%$ at $10\text{--}15\;\mathrm{kAU}$, ruling out unscreened MOND) \emph{simultaneously} with persistent leading-tail asymmetries across an expanded catalog of nearby open star clusters ($r_t \approx 5\text{--}15\;\mathrm{pc}$, ruling out symmetric Newtonian evaporation). Finding either a $>2\%$ wide-binary boost at $10\;\mathrm{kAU}$ or strictly symmetric open-cluster tidal tails would directly falsify the saturation window.
+\item \textbf{Covariant Microphysical Completion:} While Eq.~\eqref{eq:lg_free_energy} provides an exact, ghost-free, globally convex effective free energy for static and quasi-static 3D vacuum polarization, embedding $\rho_{\rm sat}$ directly into a fully relativistic time-dependent Palatini/auxiliary-field AeST Lagrangian remains an open theoretical target for future work.
+\end{enumerate}
+
+\section*{Data Availability}
+All empirical constraints analyzed in this work derive from published archival benchmarks: Cassini Saturn quadrupole constraints \cite{Hees2014,Desmond2024}, Gaia DR3 wide-binary analyses \cite{Banik2024,C3PO2025}, nearby open-cluster tidal-tail catalogs \cite{Kroupa2022,PflammAltenburg2023}, and the SPARC galaxy rotation-curve database \cite{Lelli2016}.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}
