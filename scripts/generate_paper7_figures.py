@@ -202,13 +202,13 @@ def make_fig1() -> None:
         ty = py(q_t); c.line(x0, ty, x0 + 3.5, ty); c.text(x0 - 4.0, ty - 2.5, lab, size=6.8, align="right")
 
     c.color_fill(0.12, 0.45, 0.18)
-    c.text(x0 + 6.0, py(1.3), "Cassini 1s / 2s (Desmond+24)", size=6.4, bold=True)
+    c.text(x0 + 6.0, py(1.3), "Cassini 1s / 2s (Park+26)", size=6.4, bold=True)
     c.color_fill(0.80, 0.15, 0.15)
     c.text(x0 + w - 4.0, py(33.15) + 3.0, "Unscr. McGaugh (17.5s)", size=6.2, align="right")
     c.color_fill(0.10, 0.45, 0.78)
     c.text(x0 + w - 4.0, py(26.98) - 8.5, "Unscr. Boltzmann (14.1s)", size=6.2, align="right")
     c.color_fill(0.20, 0.20, 0.50)
-    c.text(px(LD_CANONICAL_PC) - 3.0, y0 + 18.0, "l_D=l_Q=0.45 pc", size=6.3, bold=True, align="right")
+    c.text(px(LD_CANONICAL_PC) - 3.0, y0 + 18.0, "Fiducial l_D=0.45 pc", size=6.2, bold=True, align="right")
 
     # Panel (b): Gaia DR3/DR4 Wide-Binary Boost gamma(s) - 1 across log10(s / kAU) in [3, 100] kAU
     x1, y1, w1, h1 = 315.0, 38.0, 208.0, 165.0
@@ -314,47 +314,52 @@ def make_fig2() -> None:
     c.color_fill(0.12, 0.45, 0.18); c.text(px(0.55), py(62.0), "5-Gate PASS [0.05, 3.0] pc", size=6.8, bold=True, align="center")
     c.color_fill(0.45, 0.45, 0.45); c.text(x0 + w - 4.0, py(41.5), "2 sigma limit", size=5.9, align="right")
 
-    # Panel (b): Asymmetric-Binary (1.0 + 0.5 M_sun, 10 kAU, MW 1.78 a_0) Residual Self-Force |F_net|/F_int
+    # Panel (b): Asymmetric-Binary Self-Force |F_net|/F_ph at s = l_D (93 kAU) & s = 2 l_D (186 kAU)
+    with (RESEARCH_RES / "76_paper7_large_s_momentum_convergence.json").open("r") as f:
+        d76 = json.load(f)
+    r93 = [r for r in d76 if abs(r["s_kAU"] - 93.0) < 1.0]
+    r186 = [r for r in d76 if abs(r["s_kAU"] - 186.0) < 1.0]
+
     x1, y1, w1, h1 = 315.0, 38.0, 208.0, 165.0
-    pa = d74["part_a_3level_mw_convergence"]
     grids = [0, 1, 2]
-    ly_min, ly_max = -9.5, -0.5  # log10(|F_net| / F_int) from 3e-10 to 0.3
+    ly_min, ly_max = -5.5, 2.0  # log10(|F_net| / F_ph) from 3e-6 to 100
 
     def mx(i): return x1 + w1 * (0.14 + 0.36 * i)
-    def my(v): return y1 + h1 * (math.log10(max(v, 3e-10)) - ly_min) / (ly_max - ly_min)
+    def my(v): return y1 + h1 * (math.log10(max(v, 3e-6)) - ly_min) / (ly_max - ly_min)
 
-    # Shaded green Noether-conservation zone (< 1e-6)
+    # Shaded green Noether convergence zone (< 1e-3 of F_ph)
     c.color_fill(0.87, 0.96, 0.89)
-    c.rect(x1, y1, w1, my(1e-6) - y1, fill=True, stroke=False)
-    # Shaded red momentum-violation zone (> 1e-2)
+    c.rect(x1, y1, w1, my(1e-3) - y1, fill=True, stroke=False)
+    # Shaded red momentum-violation zone (> 0.1 of F_ph)
     c.color_fill(0.98, 0.88, 0.88)
-    c.rect(x1, my(1e-2), w1, (y1 + h1) - my(1e-2), fill=True, stroke=False)
+    c.rect(x1, my(0.1), w1, (y1 + h1) - my(0.1), fill=True, stroke=False)
 
-    pts_pt = [(mx(i), my(pa[i]["F_pointwise_ratio"])) for i in grids]
-    pts_qm = [(mx(i), my(pa[i]["F_qumond_ratio"])) for i in grids]
-    pts_uv = [(mx(i), my(pa[i]["F_uv_direct_ratio"])) for i in grids]
-    pts_ad = [(mx(i), my(pa[i]["F_uv_adjoint_ratio"])) for i in grids]
+    pts_pt93 = [(mx(i), my(r93[i]["F_pointwise_ratio"] / r93[i]["g_phi_over_gN"])) for i in grids]
+    pts_pt186 = [(mx(i), my(r186[i]["F_pointwise_ratio"] / r186[i]["g_phi_over_gN"])) for i in grids]
+    pts_uv93 = [(mx(i), my(r93[i]["F_uv_direct_over_Fph"])) for i in grids]
+    pts_uv186 = [(mx(i), my(r186[i]["F_uv_direct_over_Fph"])) for i in grids]
 
-    c.color_stroke(0.82, 0.15, 0.15); c.linewidth(1.8); c.polyline(pts_pt)
-    c.color_stroke(0.45, 0.45, 0.45); c.linewidth(1.3); c.dash("4 2"); c.polyline(pts_qm); c.dash("")
-    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.8); c.polyline(pts_uv)
-    c.color_stroke(0.10, 0.60, 0.28); c.linewidth(1.3); c.dash("2 2"); c.polyline(pts_ad); c.dash("")
+    c.color_stroke(0.82, 0.15, 0.15); c.linewidth(1.8); c.polyline(pts_pt93)
+    c.color_stroke(0.85, 0.45, 0.10); c.linewidth(1.4); c.dash("4 2"); c.polyline(pts_pt186); c.dash("")
+    c.color_stroke(0.10, 0.45, 0.78); c.linewidth(1.8); c.polyline(pts_uv93)
+    c.color_stroke(0.10, 0.60, 0.28); c.linewidth(1.5); c.dash("3 2"); c.polyline(pts_uv186); c.dash("")
 
     for i in grids:
-        c.color_fill(0.82, 0.15, 0.15); c.color_stroke(0.1, 0.1, 0.1); c.linewidth(0.5); c.circle(pts_pt[i][0], pts_pt[i][1], 2.8)
-        c.color_fill(0.10, 0.45, 0.78); c.diamond(pts_uv[i][0], pts_uv[i][1], 3.3)
+        c.color_fill(0.82, 0.15, 0.15); c.color_stroke(0.1, 0.1, 0.1); c.linewidth(0.5); c.circle(pts_pt93[i][0], pts_pt93[i][1], 2.8)
+        c.color_fill(0.10, 0.45, 0.78); c.diamond(pts_uv93[i][0], pts_uv93[i][1], 3.2)
+        c.color_fill(0.10, 0.60, 0.28); c.diamond(pts_uv186[i][0], pts_uv186[i][1], 2.8)
 
-    draw_axes(c, x1, y1, w1, h1, "(b) Asymmetric Binary Self-Force (MW)", "2D Cylindrical Grid Resolution", "log10( |F_net| / F_int )")
+    draw_axes(c, x1, y1, w1, h1, "(b) Self-Force |F_net|/F_ph at s >= l_D", "2D Cylindrical Grid Resolution", "log10( |F_net| / F_ph )")
     c.color_fill(0.10, 0.10, 0.10)
     for i, lab in [(0, "64x120"), (1, "96x180"), (2, "128x240")]:
         tx = mx(i); c.line(tx, y1, tx, y1 + 3.5); c.text(tx, y1 - 11.0, lab, size=7.0, align="center")
-    for p, lab in [(-9, "1e-9"), (-7, "1e-7"), (-5, "1e-5"), (-3, "1e-3"), (-1, "0.1")]:
+    for p, lab in [(-5, "1e-5"), (-3, "1e-3"), (-1, "0.1"), (1, "10")]:
         ty = my(10.0 ** p); c.line(x1, ty, x1 + 3.5, ty); c.text(x1 - 4.0, ty - 2.5, lab, size=6.6, align="right")
 
-    c.color_fill(0.80, 0.12, 0.12); c.text(x1 + 0.5 * w1, my(0.085), "Pointwise C(S): 4.79% (FATAL)", size=6.3, bold=True, align="center")
-    c.color_fill(0.38, 0.38, 0.38); c.text(x1 + 0.5 * w1, my(1.5e-3), "Bare QUMOND (truncation)", size=6.0, align="center")
-    c.color_fill(0.10, 0.45, 0.78); c.text(x1 + 0.5 * w1, my(3.5e-7), "Action L_UV (l_D=0.45 pc): ~4e-9", size=6.3, bold=True, align="center")
-    c.color_fill(0.12, 0.48, 0.22); c.text(x1 + 0.5 * w1, my(1.2e-9), "Exact Noether Zero (1.3e7x lower)", size=6.1, bold=True, align="center")
+    c.color_fill(0.80, 0.12, 0.12); c.text(x1 + 0.5 * w1, my(35.0), "Pointwise C(S) s=l_D: 20x F_ph!", size=6.2, bold=True, align="center")
+    c.color_fill(0.78, 0.38, 0.08); c.text(x1 + 0.5 * w1, my(1.5), "Pointwise s=2 l_D: 0.84x F_ph", size=6.0, bold=True, align="center")
+    c.color_fill(0.10, 0.55, 0.25); c.text(x1 + 0.5 * w1, my(3.5e-4), "L_UV s=2 l_D: O(h^2) -> 4.6e-5", size=6.1, bold=True, align="center")
+    c.color_fill(0.10, 0.45, 0.78); c.text(x1 + 0.5 * w1, my(6.5e-6), "L_UV s=l_D: O(h^2) -> 1.9e-5", size=6.2, bold=True, align="center")
 
     c.save(PAPER / "fig2_trilemma_window_and_open_clusters.pdf")
 
@@ -393,14 +398,14 @@ def make_fig3() -> None:
     c.color_fill(0.10, 0.60, 0.25)
     c.diamond(px(0.01), py(0.1160), 4.2)
 
-    draw_axes(c, x0, y0, w, h, "(a) Pure-F(X) Pareto No-Go vs. L_UV", "10-15 kAU Wide-Binary Boost (%)", "83 SPARC Spirals RMS (dex)")
+    draw_axes(c, x0, y0, w, h, "(a) Pure-F(X) Parametric Tension vs. L_UV", "10-15 kAU Wide-Binary Boost (%)", "83 SPARC Spirals RMS (dex)")
     c.color_fill(0.10, 0.10, 0.10)
     for bt in (0, 5, 10, 15, 20):
         tx = px(bt); c.line(tx, y0, tx, y0 + 3.5); c.text(tx, y0 - 11.0, f"{bt}%", size=7.0, align="center")
     for st in (0.115, 0.120, 0.125, 0.130, 0.135, 0.140):
         ty = py(st); c.line(x0, ty, x0 + 3.5, ty); c.text(x0 - 4.0, ty - 2.5, f"{st:.3f}", size=6.6, align="right")
 
-    c.color_fill(0.75, 0.18, 0.18); c.text(px(9.5), py(0.134), "Pure F(X): 0/16 Pass", size=6.8, bold=True)
+    c.color_fill(0.75, 0.18, 0.18); c.text(px(9.5), py(0.134), "16-Curve Sweep: 0/16", size=6.8, bold=True)
     c.color_fill(0.08, 0.45, 0.78); c.text(px(2.4), py(0.121), "L_UV Boltz (0.00%)", size=6.2, bold=True)
     c.color_fill(0.10, 0.55, 0.22); c.text(px(2.4), py(0.1155), "L_UV McGaugh (0.01%)", size=6.2, bold=True)
 

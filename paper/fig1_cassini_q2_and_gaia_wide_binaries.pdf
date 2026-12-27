@@ -4,7 +4,7 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.0 232.0] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 6498 >>
+6 0 obj << /Length 6500 >>
 stream
 0.860 0.950 0.870 rg
 50.00 38.00 208.00 131.22 re f
@@ -62,13 +62,13 @@ BT /F1 6.8 Tf 42.67 143.32 Td (1) Tj ET
 50.00 178.50 m 53.50 178.50 l S
 BT /F1 6.8 Tf 39.34 176.00 Td (10) Tj ET
 0.120 0.450 0.180 rg
-BT /F2 6.4 Tf 56.00 149.54 Td (Cassini 1s / 2s \(Desmond+24\)) Tj ET
+BT /F2 6.4 Tf 56.00 149.54 Td (Cassini 1s / 2s \(Park+26\)) Tj ET
 0.800 0.150 0.150 rg
 BT /F1 6.2 Tf 187.16 198.50 Td (Unscr. McGaugh \(17.5s\)) Tj ET
 0.100 0.450 0.780 rg
 BT /F1 6.2 Tf 181.09 184.08 Td (Unscr. Boltzmann \(14.1s\)) Tj ET
 0.200 0.200 0.500 rg
-BT /F2 6.3 Tf 168.85 56.00 Td (l_D=l_Q=0.45 pc) Tj ET
+BT /F2 6.2 Tf 153.21 56.00 Td (Fiducial l_D=0.45 pc) Tj ET
 0.860 0.950 0.870 rg
 315.00 38.00 208.00 19.97 re f
 0.450 0.450 0.450 RG
@@ -147,5 +147,5 @@ xref
 0000000400 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-6950
+6952
 %%EOF

@@ -44,17 +44,17 @@ AU_M = 1.495978707e11
 H0_KMS_MPC = 67.36
 H0_SI = H0_KMS_MPC * 1000.0 / MPC_M
 K2_CANONICAL = 0.5 * (A0_SI / (C_SI * H0_SI)) ** 2  # 0.016808
-LQ_PAPER6_PC = 0.45  # Paper VI Lyman-alpha sub-parsec condensate clock wavelength
-LD_CANONICAL_PC = LQ_PAPER6_PC  # 0.45 pc (zero new scale, zero rescaling factor!)
-LV_POINTWISE_PC = LQ_PAPER6_PC / math.sqrt(K2_CANONICAL)  # 3.470 pc (legacy pointwise diagnostic)
-LV_CANONICAL_PC = LV_POINTWISE_PC  # backward-compatible alias
+LD_FIDUCIAL_PC = 0.45  # Illustrative fiducial coherence length inside the empirical [0.05, 3.0] pc window
+LD_CANONICAL_PC = LD_FIDUCIAL_PC  # backward-compatible alias
+LV_POINTWISE_PC = 3.47  # Legacy pointwise Landau-Ginzburg diagnostic scale
+LV_CANONICAL_PC = LV_POINTWISE_PC
 
 # Milky Way Solar circle (Banik et al. 2024 / C3PO: v_c = 232 km/s, R_sun = 8.18 kpc)
 G_OBS_MW = (232000.0 ** 2) / (8.18 * KPC_M)  # 2.132e-10 m/s^2
 U_EXT_MW = G_OBS_MW / A0_SI  # 1.7768
 
 # Published empirical benchmarks
-Q2_CASSINI_OBS = 1.6e-27   # s^-2 (Desmond, Hees & Famaey 2024, MNRAS 530, 1781)
+Q2_CASSINI_OBS = 1.6e-27   # s^-2 (Park, Hees, Famaey, Desmond & Durakovic 2026, PRD, arXiv:2602.17884)
 Q2_CASSINI_SIG = 1.8e-27   # s^-2
 RHO_DM_PITJEV_G_CM3 = 1.1e-20  # g/cm^3 (Pitjev & Pitjeva 2013, Astron. Lett. 39, 141)
 BANIK_ALPHA_OBS = -0.021   # Banik et al. (2024, MNRAS 527, 4573)
@@ -369,32 +369,34 @@ def audit_asymmetric_binary_self_force(
     n_rho: int = 64,
     n_z: int = 120,
     g_ext_a0: float = 1.78,
-    l_D_pc: float = LD_CANONICAL_PC,
+    l_D_pc: float = LD_FIDUCIAL_PC,
     l_V_pt_pc: float = LV_POINTWISE_PC,
-    s_kAU: float = 10.0,
-    L_kAU: float = 600.0,
+    s_kAU: float = 93.0,
+    L_kAU: float | None = None,
+    eps_frac: float = 0.10,
 ) -> dict:
     """Exact 2D axisymmetric asymmetric-binary (M_1 = 1.0 M_sun, M_2 = 0.5 M_sun) momentum-conservation audit.
-    Compares:
-      1. Standard QUMOND (l_D = 0)
-      2. Pointwise Landau-Ginzburg saturation S_eff = C(S_QUMOND) at l_V = 3.47 pc
-      3. First-Derivative Strictly Conservative Helmholtz-QUMOND Action L_UV at l_D = 0.45 pc
+    Uses scaled softening eps_s = eps_frac * s and domain L_box >= 15 * s so stars are uniformly resolved
+    both in the screened regime (s << l_D) and the active MOND regime (s = l_D, s = 2 l_D).
+    Normalizes residual self-force against BOTH Newtonian F_int_N AND actual phantom force F_ph!
     """
     M1, M2 = 1.0 * M_SUN, 0.5 * M_SUN
     s_m = s_kAU * 1e3 * AU_M
     z1 = -(M2 / (M1 + M2)) * s_m
     z2 = +(M1 / (M1 + M2)) * s_m
-    eps_s = 0.8e3 * AU_M
+    eps_s = eps_frac * s_m
+    if L_kAU is None:
+        L_kAU = max(600.0, 15.0 * s_kAU)
     L_box = L_kAU * 1e3 * AU_M
     l_D_m = l_D_pc * PC_M
     g_N_ext = U_EXT_MW * mu_boltz(U_EXT_MW) * A0_SI if g_ext_a0 > 0 else 0.0
 
     u_r = np.linspace(0.0, 1.0, n_rho + 1)
-    rho_f = L_box * (np.sinh(4.5 * u_r) / math.sinh(4.5))
+    rho_f = L_box * (np.sinh(4.2 * u_r) / math.sinh(4.2))
     rho_c = 0.5 * (rho_f[:-1] + rho_f[1:])
 
     u_z = np.linspace(-1.0, 1.0, n_z + 1)
-    z_f = L_box * (np.sinh(4.5 * u_z) / math.sinh(4.5))
+    z_f = L_box * (np.sinh(4.2 * u_z) / math.sinh(4.2))
     z_c = 0.5 * (z_f[:-1] + z_f[1:])
     dz = np.diff(z_f)
 
@@ -481,11 +483,21 @@ def audit_asymmetric_binary_self_force(
     F_uv_direct_N = float(np.sum(gz_int_c * S_uv * dV) / (4.0 * math.pi * G_SI))
     F_uv_adjoint_N = float(np.sum((gt_z_c - g_N_ext) * S_tilde * dV) / (4.0 * math.pi * G_SI))
 
+    # Actual internal phantom force scale F_ph at separation s (for honest normalization!)
+    sol_b = solve_helmholtz_qumond_2d(M1 + M2, g_N_ext, nu_boltz_vec, l_D_pc, 1e3 * AU_M, 40.0 * PC_M, n_r=220, n_mu=40)
+    g_ph_over_gN = float(np.interp(s_m, sol_b["r"], sol_b["g_phi_0"])) / (G_SI * (M1 + M2) / (s_m ** 2))
+    F_ph_scale = max(g_ph_over_gN * F_int_N, 1e-30)
+
     return {
+        "s_kAU": s_kAU,
+        "s_over_lD": s_m / l_D_m if l_D_m > 0 else float("inf"),
+        "g_phi_over_gN": g_ph_over_gN,
         "F_qumond_ratio": abs(F_qum_N) / F_int_N,
         "F_pointwise_ratio": abs(F_pt_N) / F_int_N,
         "F_uv_direct_ratio": abs(F_uv_direct_N) / F_int_N,
         "F_uv_adjoint_ratio": abs(F_uv_adjoint_N) / F_int_N,
+        "F_uv_direct_over_Fph": abs(F_uv_direct_N) / F_ph_scale,
+        "F_uv_adjoint_over_Fph": abs(F_uv_adjoint_N) / F_ph_scale,
         "a_self_pt_over_a0": abs(F_pt_N) / ((M1 + M2) * A0_SI),
         "a_self_uv_over_a0": abs(F_uv_direct_N) / ((M1 + M2) * A0_SI),
     }

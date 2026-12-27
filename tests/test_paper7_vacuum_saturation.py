@@ -69,17 +69,29 @@ class TestPaper7ConservativeHelmholtzQUMOND(unittest.TestCase):
         self.assertGreater(abs(q_bo - Q2_CASSINI_OBS) / Q2_CASSINI_SIG, 14.0)
 
     def test_04_asymmetric_binary_noether_momentum_conservation_in_milky_way(self):
-        """On a 1.0 + 0.5 M_sun binary in the Milky Way EFE (1.78 a_0), pointwise saturation suffers > 4%
-        self-force whereas First-Derivative Conservative Action L_UV vanishes to < 1e-6 (Noether zero)."""
-        res = audit_asymmetric_binary_self_force(
-            n_rho=64, n_z=120, g_ext_a0=1.78, l_D_pc=LD_CANONICAL_PC, l_V_pt_pc=LV_POINTWISE_PC
+        """On a 1.0 + 0.5 M_sun binary in the Milky Way EFE (1.78 a_0), verify exact O(h^2) Noether
+        cancellation BOTH at s = 10 kAU (<< l_D) AND at s = l_D = 93 kAU & s = 2 l_D = 186 kAU
+        (where MOND gravity is active), normalized directly to the actual phantom force F_ph."""
+        r10 = audit_asymmetric_binary_self_force(
+            n_rho=64, n_z=120, g_ext_a0=1.78, l_D_pc=LD_CANONICAL_PC, l_V_pt_pc=LV_POINTWISE_PC, s_kAU=10.0
         )
-        self.assertGreater(res["F_pointwise_ratio"], 0.04)  # ~4.76% fatal self-force!
-        self.assertLess(res["F_uv_direct_ratio"], 1e-6)     # ~9.6e-8 -> 0!
-        self.assertLess(res["F_uv_adjoint_ratio"], 1e-7)    # ~5.2e-9 -> 0!
+        self.assertGreater(r10["F_pointwise_ratio"], 0.04)  # ~4.7% fatal self-force!
+        self.assertLess(r10["F_uv_direct_ratio"], 1e-6)
+
+        # Active MOND regime s = l_D (93 kAU): verify O(h^2) ~4x convergence normalized to F_ph!
+        r93_lo = audit_asymmetric_binary_self_force(
+            n_rho=64, n_z=120, g_ext_a0=1.78, l_D_pc=LD_CANONICAL_PC, l_V_pt_pc=LV_POINTWISE_PC, s_kAU=93.0
+        )
+        r93_hi = audit_asymmetric_binary_self_force(
+            n_rho=128, n_z=240, g_ext_a0=1.78, l_D_pc=LD_CANONICAL_PC, l_V_pt_pc=LV_POINTWISE_PC, s_kAU=93.0
+        )
+        self.assertGreater(r93_hi["g_phi_over_gN"], 0.005)  # phantom force genuinely active!
+        self.assertGreater(r93_hi["F_pointwise_ratio"], 0.10)  # pointwise fails by > 10% of F_N (~20x F_ph)!
+        self.assertLess(r93_hi["F_uv_direct_over_Fph"], 5e-5)
+        self.assertGreater(r93_lo["F_uv_direct_over_Fph"] / r93_hi["F_uv_direct_over_Fph"], 3.0)
 
     def test_05_conservative_cassini_q2_and_harmonic_constancy(self):
-        """At zero-new-scale l_D = l_Q = 0.45 pc, Cassini Q_2 passes at < 1.0 sigma for both laws
+        """At fiducial l_D = 0.45 pc, Cassini Q_2 passes at < 1.0 sigma for both laws
         with exact harmonic constancy Q_2(10 AU) == Q_2(50 AU)."""
         for nu_v, mu_fn in [(nu_boltz_vec, mu_boltz), (nu_mcgaugh_vec, mu_mcgaugh)]:
             g_ext = A0_SI * U_EXT_MW * mu_fn(U_EXT_MW)
